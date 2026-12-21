@@ -2,167 +2,297 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LED-Wand</title>
-<meta name="claude:search" content="Rechner für LED-Wände mit NovaStar-Controller. Man gibt Anzahl und Pixel der Module ein und erhält Auflösung, Verkabelungsplan pro Port, EDID-Eingangseinstellungen, Windows-, OBS- und Ebenen-Einstellungen sowie ein passendes Testbild. Sachliche Oberfläche mit farbigem Verkabelungsdiagramm, ähnlich einem technischen Datenblatt.">
+<meta name="claude:search" content="Rechner für LED-Wände mit NovaStar-Controller. Module eingeben, dann Auflösung, interaktiver Verkabelungsplan pro Port, Einrichtungs-Checkliste für Controller, Windows und OBS sowie ein passendes Testbild. Moderne dunkle Oberfläche mit Schnellzugriff für Wände in annähernd 16:9.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="LED-Wand">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0e111a">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0b0d12">
+<link rel="preload" href="fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaf0);--dim:light-dark(#5b6170,#9aa1b0);--line:light-dark(#e2e5ec,#262b36);--card:light-dark(#f6f7fa,#161a22);--red:#c1121f;--blue:light-dark(#0b4f8a,#5aa2e6)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@font-face{font-family:"Space Grotesk";src:url(fonts/space-grotesk.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:Inter;src:url(fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(fonts/jetbrains-mono.woff2) format("woff2");font-weight:100 800;font-display:swap}
+:root{color-scheme:dark;
+  --bg:#0b0d12;--bg2:#10131a;--card:#141821;--card2:#1a1f2a;--line:#252b38;--ink:#eef0f5;--dim:#8d94a5;--faint:#5d6476;
+  --red:#ff3b4e;--blue:#3d8bff;--ok:#2fd18a;--warn:#ffb020;
+  --grad:linear-gradient(100deg,var(--red),#b84dff 50%,var(--blue));
+  --r:16px;--sans:Inter,system-ui,sans-serif;--disp:"Space Grotesk",Inter,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
-h1,h2,h3{font-weight:600;line-height:1.1;margin:0}
-.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
-pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);overflow-x:clip;
+  background-image:radial-gradient(900px 420px at 10% -10%,rgba(255,59,78,.10),transparent 60%),radial-gradient(900px 420px at 95% -5%,rgba(61,139,255,.12),transparent 60%);background-repeat:no-repeat}
+h1,h2,h3{font-family:var(--disp);font-weight:600;line-height:1.1;margin:0;letter-spacing:-.01em}
+.wrap{max-width:1280px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
+code,.mono{font-family:var(--mono);font-size:.92em}
+code{background:var(--card2);border:1px solid var(--line);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+b{font-weight:600;color:#fff}
+button{font:inherit;color:var(--ink);cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Kopf */
+.top{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(11,13,18,.72);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.top .wrap{display:flex;align-items:center;gap:14px;min-height:60px}
+.logo{width:34px;height:34px;border-radius:9px;flex:none}
+.top h1{font-size:21px}
+.top .spacer{flex:1}
+.quick{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 0}
+.quick::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 13px;border-radius:12px;border:1px solid var(--line);background:var(--card);transition:.15s}
+.chip span{font-family:var(--disp);font-weight:600;font-size:14px;white-space:nowrap}
+.chip small{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.chip:hover{border-color:#3a4256}
+.chip[aria-pressed=true]{border-color:transparent;background:linear-gradient(var(--card),var(--card)) padding-box,var(--grad) border-box;border:1px solid transparent}
+@media(max-width:760px){.top .wrap{flex-wrap:wrap;gap:4px 12px;padding-bottom:8px}.top .spacer{display:none}.quick{width:100%}}
+
+/* Hauptlayout */
+.layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:22px;padding:22px 0 10px;align-items:start}
+@media(max-width:980px){.layout{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+aside.panel{position:sticky;top:84px}
+@media(max-width:980px){aside.panel{position:static;order:2}}
+.ptitle{display:flex;align-items:center;justify-content:space-between;font-family:var(--disp);font-weight:600;font-size:15px;margin:0 0 12px}
+.grp{margin:0 0 14px;border:0;padding:0}
+.grp>legend,.lbl{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin-bottom:7px;font-weight:600}
+.lbl{display:block;margin-top:10px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);align-items:center}
+.pair i{text-align:center;color:var(--faint);font-style:normal}
+input,select{width:100%;font:500 16px var(--mono);color:var(--ink);background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;min-height:44px;transition:border-color .15s}
+select{font-family:var(--sans);font-size:15px}
+input:hover,select:hover{border-color:#36405a}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:3px;gap:3px}
+.seg button{border:0;background:none;border-radius:8px;padding:8px 6px;min-height:38px;font-size:13px;font-weight:600;color:var(--dim);transition:.15s}
+.seg button[aria-pressed=true]{background:var(--card2);color:var(--ink);box-shadow:0 1px 0 rgba(255,255,255,.05),0 2px 8px rgba(0,0,0,.4)}
+details.adv summary{cursor:pointer;color:var(--dim);font-size:13px;padding:8px 0;list-style:none}
+details.adv summary::before{content:"＋ "}details.adv[open] summary::before{content:"－ "}
+.btn{border:1px solid var(--line);background:var(--card2);border-radius:11px;padding:9px 14px;min-height:42px;font-weight:600;font-size:14px;transition:.15s}
+.btn:hover{border-color:#3a4256}
+.btn.pri{border:0;background:var(--grad);color:#fff}
+.saved{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.saved span{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.saved button{border:0;background:var(--bg2);padding:6px 10px;font-size:13px}
+.saved button+button{border-left:1px solid var(--line);color:var(--dim)}
+.muted{color:var(--dim);font-size:13px}
+
+/* Kennzahlen */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.stat .k{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);font-weight:600}
+.stat .v{font-family:var(--disp);font-size:clamp(22px,3vw,30px);font-weight:600;margin-top:4px;white-space:nowrap}
+.stat .s{font-family:var(--mono);font-size:12px;color:var(--dim);margin-top:2px}
+.stat.main{grid-column:span 2;background:linear-gradient(var(--card),var(--card)) padding-box,var(--grad) border-box;border:1px solid transparent}
+.stat.main .v{font-size:clamp(30px,5vw,46px);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.badge{display:inline-flex;align-items:center;gap:5px;font:600 11px var(--sans);text-transform:uppercase;letter-spacing:.06em;padding:3px 8px;border-radius:99px;vertical-align:middle;margin-left:6px}
+.badge.ok{background:rgba(47,209,138,.14);color:var(--ok)}.badge.mid{background:rgba(61,139,255,.15);color:#7fb0ff}.badge.no{background:rgba(255,176,32,.14);color:var(--warn)}
+
+/* Wand-Plan */
+.wall{margin-top:12px;padding:14px}
+.wallhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.wallhead h2{font-size:17px}
+.wallhead .seg{width:auto}
+#dia{width:100%;display:block;touch-action:manipulation}
+#dia .m{cursor:pointer;transition:opacity .2s}
+#dia .m rect{transition:fill-opacity .15s}
+#dia .m:hover rect.b,#dia .m.sel rect.b{fill-opacity:.55}
+#dia .dim{opacity:.13}
+#dia .flow{stroke-dasharray:4 10;animation:flow 1.1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-14}}
+.ports{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pc{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--bg2);border-radius:99px;padding:5px 11px 5px 7px;font-size:13px;transition:.15s}
+.pc i{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font:700 10px var(--mono);color:#fff;font-style:normal}
+.pc small{color:var(--dim);font-family:var(--mono);font-size:11px}
+@media(max-width:600px){.ports{display:grid;grid-template-columns:1fr 1fr}.pc{font-size:12px;padding:5px 8px 5px 6px;gap:6px;white-space:nowrap}.pc .pl{display:none}.pc small{font-size:12px}}
+.pc[aria-pressed=true]{border-color:#fff3;background:var(--card2)}
+.info{margin-top:10px;min-height:44px;border-radius:12px;background:var(--bg2);border:1px dashed var(--line);padding:10px 12px;font-size:13px;color:var(--dim);display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
+.info b{font-family:var(--mono);font-weight:600}
+.msgs{display:grid;gap:8px;margin-top:12px}
+.msg{display:flex;gap:10px;padding:11px 14px;border-radius:12px;font-size:14px;border:1px solid}
+.msg::before{font:700 13px var(--mono);flex:none}
+.msg.ok{background:rgba(47,209,138,.07);border-color:rgba(47,209,138,.25)}.msg.ok::before{content:"✓";color:var(--ok)}
+.msg.warn{background:rgba(255,176,32,.07);border-color:rgba(255,176,32,.3)}.msg.warn::before{content:"!";color:var(--warn)}
+
+/* Checkliste */
+.sec{padding:26px 0 0}
+.sechead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px}
+.sechead h2{font-size:clamp(22px,3vw,28px);flex:1}
+.prog{display:flex;align-items:center;gap:10px;font:600 13px var(--mono);color:var(--dim)}
+.prog .track{width:140px;height:6px;border-radius:9px;background:var(--card2);overflow:hidden}
+.prog .track div{height:100%;background:var(--grad);width:0;transition:width .3s}
+.steps{display:grid;gap:10px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:border-color .2s}
+.step[open]{border-color:#33405a}
+.step summary{list-style:none;display:grid;grid-template-columns:36px minmax(0,1fr) auto 44px;gap:12px;align-items:center;padding:12px 12px 12px 14px;cursor:pointer}
+.step summary::-webkit-details-marker{display:none}
+.num{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font:600 14px var(--mono);background:var(--card2);border:1px solid var(--line)}
+.step h3{font-size:16px}
+.step .sum{font-family:var(--mono);font-size:12px;color:var(--dim);margin-top:2px;overflow-wrap:anywhere}
+.step .chev{color:var(--faint);transition:transform .2s;font-size:12px}
+.step[open] .chev{transform:rotate(180deg)}
+.chk{width:40px;height:40px;border-radius:11px;border:1px solid var(--line);background:var(--bg2);display:grid;place-items:center;color:transparent;font-size:18px;transition:.15s}
+.step.done .chk{background:var(--ok);border-color:var(--ok);color:#06140d}
+.step.done .num{color:var(--ok);border-color:rgba(47,209,138,.4)}
+.step.done h3{color:var(--dim)}
+.step .body{padding:0 16px 16px 62px}
+@media(max-width:600px){.step .body{padding:0 14px 14px}}
+.step ol{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:8px}
+.step li{counter-increment:s;display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px}
+.step li::before{content:counter(s);font:600 12px var(--mono);color:var(--dim);width:22px;height:22px;border-radius:7px;background:var(--bg2);display:grid;place-items:center;margin-top:1px}
+.path{font-family:var(--mono);font-size:.9em;background:var(--card2);border:1px solid var(--line);border-radius:7px;padding:1px 7px;color:#fff;white-space:normal}
+.note{font-size:13px;color:var(--dim);margin:12px 0 0;padding:10px 12px;border-left:3px solid #b84dff;background:rgba(184,77,255,.06);border-radius:0 9px 9px 0}
+.none{font-size:14px;padding:12px 14px;border-radius:12px;background:rgba(47,209,138,.07);border:1px solid rgba(47,209,138,.25)}
+.none::before{content:"✓ ";color:var(--ok);font-weight:700}
+
+/* Testbild */
+.tbwrap{position:relative;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:#000}
+#tb{width:100%;height:auto;display:block}
+.tbwrap:fullscreen{border:0;border-radius:0;display:grid;place-items:center}
+.tbwrap:fullscreen #tb{width:100vw;height:100vh;object-fit:contain}
+.tbbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.tbbar .seg{width:auto}
+footer{padding:36px 0 calc(30px + env(safe-area-inset-bottom));color:var(--faint);font-size:12px}
 </style>
 
-<style>
-header{padding:26px 0 8px}
-header h1{font-size:clamp(30px,5vw,44px)}
-header p{color:var(--dim);margin:8px 0 0;max-width:62ch}
-</style>
-<header class="wrap">
-  <h1>LED-Wand</h1>
-  <p>Module eingeben – du bekommst Auflösung, Verkabelung, Controller-, Windows- und OBS-Einstellungen für deine Wand.</p>
+<header class="top">
+  <div class="wrap">
+    <img class="logo" src="icon-192.png" alt="">
+    <h1>LED-Wand</h1>
+    <div class="spacer"></div>
+    <nav class="quick" aria-label="Schnellzugriff">
+      <button type="button" class="chip" data-q="11,6"><span>5,5 × 3 m</span><small>2816 × 1536</small></button>
+      <button type="button" class="chip" data-q="9,5"><span>4,5 × 2,5 m</span><small>2304 × 1280</small></button>
+      <button type="button" class="chip" data-q="7,4"><span>3,5 × 2 m</span><small>1792 × 1024</small></button>
+    </nav>
+  </div>
 </header>
 
-<style>
-.top{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:22px;align-items:start;padding:18px 0}
-@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}.top .hero{order:-1}}
-form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
-fieldset{border:0;padding:0;margin:0 0 14px}
-legend{font-weight:600;margin-bottom:6px}
-.pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
-.pair span{color:var(--dim)}
-label.f{display:block;font-size:14px;color:var(--dim);margin:8px 0 4px}
-input,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px;min-height:44px}
-input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
-button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-button.pri{background:var(--red);border-color:var(--red);color:#fff}
-details summary{cursor:pointer;color:var(--dim);font-size:14px;padding:6px 0}
-.hero{display:flex;flex-direction:column;gap:12px}
-.big{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:baseline}
-.big b{font-size:clamp(34px,6vw,52px);line-height:1;font-weight:600}
-.big span{color:var(--dim)}
-#dia{width:100%;display:block;background:var(--card);border:1px solid var(--line);border-radius:14px}
-.warn{border-left:4px solid var(--red);background:color-mix(in srgb,var(--red) 8%,transparent);padding:10px 12px;border-radius:6px;margin:0}
-.ok{border-left:4px solid var(--blue);background:color-mix(in srgb,var(--blue) 8%,transparent);padding:10px 12px;border-radius:6px;margin:0}
-.quick{display:flex;flex-wrap:wrap;gap:8px}.quick button{flex:1 1 90px;line-height:1.2}.quick small{display:block;color:var(--dim);font-size:12px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--dim)}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-</style>
 <main class="wrap">
-<div class="top">
-  <form id="f" autocomplete="off">
-    <fieldset>
-      <legend>Schnellzugriff · annähernd 16:9</legend>
-      <div class="quick">
-        <button type="button" data-q="11,6">5,5 × 3 m<small>2816 × 1536</small></button>
-        <button type="button" data-q="9,5">4,5 × 2,5 m<small>2304 × 1280</small></button>
-        <button type="button" data-q="7,4">3,5 × 2 m<small>1792 × 1024</small></button>
-      </div>
-      <label class="f">Module 50 × 50 cm, 256 × 256 px</label>
-    </fieldset>
-    <fieldset id="wayset" hidden>
-      <legend>Annähernd 16:9 – welcher Weg?</legend>
-      <select id="way" aria-label="Weg bei annähernd 16:9">
-        <option value="A">A – Standard 16:9, strecken</option>
-        <option value="B">B – pixelgenau</option>
-      </select>
-    </fieldset>
-    <fieldset>
-      <legend>Module</legend>
-      <div class="pair"><input id="cols" type="number" inputmode="numeric" min="1" max="200" value="12" aria-label="Module nebeneinander"><span>×</span><input id="rows" type="number" inputmode="numeric" min="1" max="200" value="2" aria-label="Module übereinander"></div>
-      <label class="f">nebeneinander × übereinander</label>
-    </fieldset>
-    <fieldset>
-      <legend>Pixel pro Modul</legend>
-      <div class="pair"><input id="mw" type="number" inputmode="numeric" min="8" max="2048" value="256" aria-label="Pixel Breite pro Modul"><span>×</span><input id="mh" type="number" inputmode="numeric" min="8" max="2048" value="256" aria-label="Pixel Höhe pro Modul"></div>
-    </fieldset>
-    <fieldset>
-      <legend>Modulgröße (cm)</legend>
-      <div class="pair"><input id="cw" type="number" inputmode="decimal" min="1" step="0.1" value="50" aria-label="Modulbreite in cm"><span>×</span><input id="ch" type="number" inputmode="decimal" min="1" step="0.1" value="50" aria-label="Modulhöhe in cm"></div>
-    </fieldset>
-    <fieldset>
-      <legend>Controller</legend>
-      <select id="ctl" aria-label="Controller">
-        <option value="vx1000">NovaStar VX1000 Pro (10 Ports)</option>
-        <option value="custom">Anderer Controller</option>
-      </select>
-      <label class="f" for="fps">Bildrate</label>
-      <select id="fps"><option value="60">60 Hz</option><option value="50">50 Hz</option></select>
-      <details>
-        <summary>Erweitert</summary>
-        <label class="f" for="ports">Anzahl Netzwerk-Ports</label>
-        <input id="ports" type="number" inputmode="numeric" min="1" max="40" value="10">
-        <label class="f" for="load">Aufteilung auf die Ports</label>
-        <select id="load"><option value="100">Maximal (volle Port-Kapazität)</option><option value="65">Mit Reserve (max. 65 % je Port)</option></select>
-        <label class="f" for="cap">Pixel pro Port (max.)</label>
-        <input id="cap" type="number" inputmode="numeric" min="10000" step="1000" value="650000">
-        <label class="f" for="minh">Kleinste benutzerdefinierte Eingangshöhe</label>
-        <input id="minh" type="number" inputmode="numeric" min="1" value="600">
-      </details>
-    </fieldset>
-    <fieldset>
-      <legend>Aufbau speichern</legend>
-      <div class="pair" style="grid-template-columns:minmax(0,1fr) auto"><input id="sname" placeholder="z. B. Lichtmessball 6 m" aria-label="Name des Aufbaus"><button type="button" id="save">Speichern</button></div>
-      <div id="saved" class="legend" style="margin-top:8px"></div>
-    </fieldset>
-  </form>
+<div class="layout">
+  <aside class="panel">
+    <form id="f" autocomplete="off">
+      <div class="ptitle">Aufbau</div>
+      <fieldset class="grp">
+        <legend>Module · nebeneinander × übereinander</legend>
+        <div class="pair"><input id="cols" type="number" inputmode="numeric" min="1" max="200" value="11" aria-label="Module nebeneinander"><i>×</i><input id="rows" type="number" inputmode="numeric" min="1" max="200" value="6" aria-label="Module übereinander"></div>
+      </fieldset>
+      <fieldset class="grp">
+        <legend>Pixel pro Modul</legend>
+        <div class="pair"><input id="mw" type="number" inputmode="numeric" min="8" max="2048" value="256" aria-label="Pixel Breite pro Modul"><i>×</i><input id="mh" type="number" inputmode="numeric" min="8" max="2048" value="256" aria-label="Pixel Höhe pro Modul"></div>
+      </fieldset>
+      <fieldset class="grp">
+        <legend>Modulgröße in cm</legend>
+        <div class="pair"><input id="cw" type="number" inputmode="decimal" min="1" step="0.1" value="50" aria-label="Modulbreite in cm"><i>×</i><input id="ch" type="number" inputmode="decimal" min="1" step="0.1" value="50" aria-label="Modulhöhe in cm"></div>
+      </fieldset>
+      <fieldset class="grp" id="wayset" hidden>
+        <legend>Annähernd 16:9 – Weg</legend>
+        <input type="hidden" id="way" value="A">
+        <div class="seg" id="wayseg">
+          <button type="button" data-way="A" aria-pressed="true">A · strecken</button>
+          <button type="button" data-way="B" aria-pressed="false">B · pixelgenau</button>
+        </div>
+        <p class="muted" id="wayhint" style="margin:7px 0 0"></p>
+      </fieldset>
+      <fieldset class="grp">
+        <legend>Controller</legend>
+        <select id="ctl" aria-label="Controller">
+          <option value="vx1000">NovaStar VX1000 Pro · 10 Ports</option>
+          <option value="custom">Anderer Controller</option>
+        </select>
+        <span class="lbl">Bildrate</span>
+        <input type="hidden" id="fps" value="60">
+        <div class="seg" id="fpsseg">
+          <button type="button" data-fps="60" aria-pressed="true">60 Hz</button>
+          <button type="button" data-fps="50" aria-pressed="false">50 Hz</button>
+        </div>
+        <details class="adv">
+          <summary>Erweitert</summary>
+          <label class="lbl" for="ports">Netzwerk-Ports</label>
+          <input id="ports" type="number" inputmode="numeric" min="1" max="40" value="10">
+          <label class="lbl" for="load">Aufteilung auf die Ports</label>
+          <select id="load"><option value="100">Maximal (volle Port-Kapazität)</option><option value="65">Mit Reserve (max. 65 % je Port)</option></select>
+          <label class="lbl" for="cap">Pixel pro Port (max.)</label>
+          <input id="cap" type="number" inputmode="numeric" min="10000" step="1000" value="650000">
+          <label class="lbl" for="minh">Kleinste benutzerdefinierte Eingangshöhe</label>
+          <input id="minh" type="number" inputmode="numeric" min="1" value="600">
+        </details>
+      </fieldset>
+      <fieldset class="grp" style="margin:0">
+        <legend>Aufbau speichern</legend>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px"><input id="sname" placeholder="z. B. Lichtmessball" aria-label="Name des Aufbaus" style="font-family:var(--sans)"><button type="button" class="btn" id="save">Sichern</button></div>
+        <div id="saved" class="saved"></div>
+      </fieldset>
+    </form>
+  </aside>
 
-  <section class="hero" aria-live="polite">
-    <div class="big"><b id="res"></b><span id="sub"></span></div>
-    <svg id="dia" role="img" aria-label="Verkabelungsplan"></svg>
-    <div class="legend" id="leg"></div>
-    <div id="msgs" style="display:grid;gap:8px"></div>
+  <section aria-live="polite">
+    <div class="stats">
+      <div class="stat main"><div class="k">Auflösung</div><div class="v" id="res"></div><div class="s" id="ressub"></div></div>
+      <div class="stat"><div class="k">Format</div><div class="v" id="fmt"></div><div class="s" id="fmtsub"></div></div>
+      <div class="stat"><div class="k">Ports</div><div class="v" id="pts"></div><div class="s" id="ptssub"></div></div>
+    </div>
+    <div class="panel wall">
+      <div class="wallhead">
+        <h2>Verkabelung</h2>
+        <div class="seg" id="viewseg">
+          <button type="button" data-view="front" aria-pressed="true">Ansicht vorne</button>
+          <button type="button" data-view="back" aria-pressed="false">Ansicht hinten</button>
+        </div>
+      </div>
+      <svg id="dia" role="img" aria-label="Verkabelungsplan"></svg>
+      <div class="ports" id="leg"></div>
+      <div class="info" id="info">Modul antippen für Details · Port antippen zum Hervorheben</div>
+      <div class="msgs" id="msgs"></div>
+    </div>
   </section>
 </div>
-</main>
 
-<style>
-.steps{padding:10px 0 40px}
-.steps h2{font-size:clamp(24px,3.4vw,32px);margin:28px 0 6px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
-.card{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
-.card h3{font-size:20px;margin-bottom:10px;display:flex;gap:10px;align-items:baseline}
-.card h3 small{color:var(--red);font-size:15px;font-weight:600}
-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0}
-dt{color:var(--dim)}dd{margin:0;font-weight:600}
-ol{margin:0;padding-left:1.2em}ol li{margin:4px 0}
-.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 0}
-#tb{width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#000;margin-top:10px}
-.note{font-size:14px;color:var(--dim)}
-</style>
-<section class="steps wrap">
-  <div class="bar"><h2 style="margin:0;flex:1">So stellst du alles ein</h2><button type="button" id="copy">Checkliste kopieren</button></div>
-  <div class="grid" id="cards" style="margin-top:14px"></div>
-
-  <h2>Testbild</h2>
-  <p class="note">Jedes Modul mit Nummer (zeilenweise von oben links), Port-Farbe, Diagonalen und 1-px-Rahmen. In OBS bei 0/0 einfügen.</p>
-  <canvas id="tb"></canvas>
-  <div class="bar"><button type="button" class="pri" id="dl">Testbild als JPEG speichern</button><span class="note" id="dlnote"></span></div>
+<section class="sec">
+  <div class="sechead">
+    <h2>Einrichten</h2>
+    <div class="prog"><span id="progtxt">0 / 0</span><div class="track"><div id="progbar"></div></div></div>
+    <button type="button" class="btn" id="reset">Zurücksetzen</button>
+    <button type="button" class="btn" id="copy">Checkliste kopieren</button>
+  </div>
+  <div class="steps" id="cards"></div>
 </section>
+
+<section class="sec">
+  <div class="sechead"><h2>Testbild</h2></div>
+  <div class="tbwrap" id="tbwrap"><canvas id="tb"></canvas></div>
+  <div class="tbbar">
+    <div class="seg" id="tbseg">
+      <button type="button" data-tb="mod" aria-pressed="true">Module</button>
+      <button type="button" data-tb="geo" aria-pressed="false">Geometrie</button>
+      <button type="button" data-tb="col" aria-pressed="false">Farben</button>
+    </div>
+    <button type="button" class="btn pri" id="dl">Als JPEG speichern</button>
+    <button type="button" class="btn" id="fs" hidden>Vollbild</button>
+    <span class="muted" id="dlnote"></span>
+  </div>
+  <p class="muted" id="tbhint" style="margin-top:8px"></p>
+</section>
+<footer>LED-Wand · Rechner für NovaStar-Controller</footer>
+</main>
 
 <script>
 {
 const $ = id => document.getElementById(id);
-const PAL = ['#c1121f','#0b4f8a','#2a9d5c','#e08a00','#7b2cbf','#0f8b8d','#d6336c','#5c677d','#a0522d','#3a86ff','#8ab000','#ff6b35'];
+const PAL = ['#ff3b4e','#3d8bff','#2fd18a','#ffb020','#b84dff','#18c8c8','#ff5fa2','#9aa7c0','#ff7a3d','#6c7dff','#a6d608','#00b2ff'];
 const CTL = { vx1000: { name:'VX1000 Pro', ports:10, cap:650000, maxW:10240, maxH:8192, total:6500000 } };
 const CAPS = [ { k:'SL', w:2048, h:2048 }, { k:'DL', w:4096, h:3840 }, { k:'4K', w:8192, h:8188 } ];
 const STD = [[1920,1080],[3840,2160],[1280,720],[4096,2160]];
-const fmt = n => n >= 100000 ? n.toLocaleString('de-DE') : String(n);
-let last = null;
+const fmt = n => n >= 10000 ? n.toLocaleString('de-DE') : String(n);
+const de = (n, d = 2) => n.toLocaleString('de-DE', { maximumFractionDigits: d });
+let last = null, view = 'front', selPort = -1, selMod = null, tbMode = 'mod';
 
 function read() {
   const n = id => Math.max(0, parseFloat($(id).value) || 0);
@@ -173,7 +303,7 @@ function read() {
 
 function plan(p) {
   const W = p.cols * p.mw, H = p.rows * p.mh, mpx = p.mw * p.mh, msgs = [];
-  const colPx = p.rows * mpx, rowPx = p.cols * mpx, cap = Math.floor(p.cap * p.load / 100);
+  const cap = Math.floor(p.cap * p.load / 100);
   let groups = [], mode = '';
   // Oben links starten, nach rechts so viele Module wie ein Port schafft, dann nach unten weiter.
   // Übrig bleibende Spalten rechts werden von oben nach unten verkabelt.
@@ -217,166 +347,307 @@ function plan(p) {
   const inH = std ? H : Math.max(H, p.minh), inW = W;
   const capSel = CAPS.find(k => inW <= k.w && inH <= k.h);
   let input;
-  if (near && p.way === 'A') { const big = W > 1920; input = { custom:false, w: big ? 3840 : 1920, h: big ? 2160 : 1080, cap: big ? '4K' : 'SL', crop:false, full:true }; }
-  else if (std) input = { custom:false, w:W, h:H, cap: W > 1920 ? 'DL / 4K' : 'SL', crop:false };
+  const stdIn = big => ({ custom:false, w: big ? 3840 : 1920, h: big ? 2160 : 1080, cap: big ? '4K' : 'SL', crop:false, full:true });
+  if (near && p.way === 'A') input = stdIn(W > 1920);
+  else if (std) input = { custom:false, w:W, h:H, cap: W > 2048 ? '4K' : 'SL', crop:false, full:true, exact:true };
   else if (capSel) input = { custom:true, w:inW, h:inH, cap:capSel.k, crop: inH > H };
   else { input = { custom:false, w:3840, h:2160, cap:'4K', crop:true, tooWide:true };
     msgs.push(['warn', `Breiter als ${fmt(8192)} px geht nicht als benutzerdefinierter Eingang. Dann Standard 3840 × 2160 nutzen und Inhalte in Streifen auf mehrere Ebenen verteilen.`]); }
-  const pct = (Math.abs(dev) * 100).toLocaleString('de-DE', { maximumFractionDigits: 1 });
-  if (near && !msgs.length) msgs.push(['ok', p.way === 'A'
-    ? `<b>Annähernd 16:9</b> (${pct} % ${dev > 0 ? 'breiter' : 'schmaler'}). Weg A: Laptop läuft normal in ${input.w} × ${input.h}, der Controller streckt das Bild auf die ganze Wand – um ${pct} % ${dev > 0 ? 'in die Breite' : 'in die Höhe'}, kaum sichtbar. Ideal für PowerPoint, Videos und fertige 16:9-Inhalte.`
-    : `<b>Annähernd 16:9</b> (${pct} % Abweichung). Weg B: benutzerdefinierter Eingang ${fmt(input.w)} × ${fmt(input.h)} @ ${p.fps} Hz – keine Verzerrung, Inhalte aber genau in ${fmt(W)} × ${fmt(H)} anlegen.`]);
-  if (!msgs.length) msgs.push(['ok', std ? 'Standardformat – keine benutzerdefinierte Auflösung nötig.' : `Kein 16:9 – benutzerdefinierter Eingang ${fmt(inW)} × ${fmt(inH)} @ ${p.fps} Hz.`]);
-  return { W, H, total, groups, mode, portsUsed, input, msgs, near, dev };
+  const pct = de(Math.abs(dev) * 100, 1);
+  if (!msgs.length) {
+    if (near && p.way === 'A') msgs.push(['ok', `<span><b>Annähernd 16:9</b> – ${pct} % ${dev > 0 ? 'breiter' : 'schmaler'} als 16:9. Keine benutzerdefinierte Auflösung nötig: Der Laptop läuft normal in ${input.w} × ${input.h}, der Controller streckt das Bild auf die Wand. Kaum sichtbar.</span>`]);
+    else if (near) msgs.push(['ok', `<span><b>Annähernd 16:9</b>, Weg B: benutzerdefinierter Eingang ${fmt(input.w)} × ${fmt(input.h)} @ ${p.fps} Hz – keine Verzerrung, Inhalte aber genau in ${fmt(W)} × ${fmt(H)} anlegen.</span>`]);
+    else if (std) msgs.push(['ok', '<span><b>Echtes 16:9</b> – Standardauflösung, nichts Besonderes am Eingang einzustellen.</span>']);
+    else msgs.push(['ok', `<span><b>Kein 16:9</b> – benutzerdefinierter Eingang ${fmt(inW)} × ${fmt(inH)} @ ${p.fps} Hz.</span>`]);
+  }
+  return { W, H, total, groups, mode, portsUsed, input, msgs, near, std: !!std, dev, maxN };
 }
 
-function ratio(w, h) { const r = w / h; return r >= 1 ? `${(Math.round(r * 100) / 100).toLocaleString('de-DE')}:1` : `1:${(Math.round(h / w * 100) / 100).toLocaleString('de-DE')}`; }
+function ratio(w, h) { const r = w / h; return r >= 1 ? `${de(r)} : 1` : `1 : ${de(h / w)}`; }
 
+/* ---------- Verkabelungsplan ---------- */
 function drawDia(p, P) {
-  const svg = $("dia"), Wd = svg.clientWidth || 700, pad = 30;
-  const cell = Math.max(4, Math.min(90, (Wd - pad * 2) / p.cols, 260 / p.rows));
-  const gw = cell * p.cols, gh = cell * p.rows, x0 = (Wd - gw) / 2, y0 = 14, Hd = y0 + gh + 14;
+  const svg = $('dia'), Wd = Math.max(320, svg.clientWidth || 800), pad = 8;
+  const cell = Math.max(6, Math.min(96, (Wd - pad * 2) / p.cols, 420 / p.rows));
+  const gw = cell * p.cols, gh = cell * p.rows, x0 = (Wd - gw) / 2, y0 = 10, Hd = y0 + gh + 26;
   svg.setAttribute('viewBox', `0 0 ${Wd} ${Hd}`); svg.style.height = Hd + 'px';
+  const X = c => x0 + (view === 'back' ? p.cols - 1 - c : c) * cell, Y = r => y0 + r * cell;
   const portOf = {}; P.groups.forEach((g, i) => g.seq.forEach(([r, c], j) => portOf[r + ',' + c] = [i, j]));
-  let s = '', nums = '';
+  const gap = Math.max(1.5, cell * .05), rad = Math.min(8, cell / 6);
+  let mods = '', lines = '';
   for (let r = 0; r < p.rows; r++) for (let c = 0; c < p.cols; c++) {
-    const [pi, j] = portOf[r + ',' + c] || [-1, 0], col = pi < 0 ? '#888' : PAL[pi % PAL.length];
-    s += `<rect x="${x0 + c * cell + 1}" y="${y0 + r * cell + 1}" width="${cell - 2}" height="${cell - 2}" rx="${Math.min(6, cell / 6)}" fill="${col}" fill-opacity=".18" stroke="${col}" stroke-width="1.5"/>`;
-    if (cell >= 26 && pi >= 0) nums += `<rect x="${x0 + c * cell + cell / 2 - cell / 5}" y="${y0 + r * cell + cell / 2 - cell / 5}" width="${cell / 2.5}" height="${cell / 2.5}" rx="4" fill="var(--card)"/><text x="${x0 + c * cell + cell / 2}" y="${y0 + r * cell + cell / 2 + 5}" text-anchor="middle" font-size="${Math.min(18, cell / 2.6)}" font-weight="600" fill="${col}">${j + 1}</text>`;
+    const [pi, j] = portOf[r + ',' + c] || [-1, 0], col = pi < 0 ? '#5d6476' : PAL[pi % PAL.length];
+    const x = X(c), y = Y(r), dim = selPort >= 0 && pi !== selPort ? ' dim' : '', sel = selMod && selMod[0] === r && selMod[1] === c ? ' sel' : '';
+    mods += `<g class="m${dim}${sel}" data-r="${r}" data-c="${c}" data-p="${pi}"><rect class="b" x="${x + gap}" y="${y + gap}" width="${cell - gap * 2}" height="${cell - gap * 2}" rx="${rad}" fill="${col}" fill-opacity=".2" stroke="${col}" stroke-opacity=".9" stroke-width="${sel ? 2.5 : 1.2}"/>`;
+    if (cell >= 22 && pi >= 0) mods += `<text x="${x + cell / 2}" y="${y + cell / 2}" dy=".35em" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="${Math.min(16, cell / 2.8)}" font-weight="600" fill="#fff" pointer-events="none">${j + 1}</text>`;
+    mods += '</g>';
   }
   P.groups.forEach((g, i) => {
-    const col = PAL[i % PAL.length], pts = g.seq.map(([r, c]) => `${x0 + c * cell + cell / 2},${y0 + r * cell + cell / 2}`).join(' ');
-    s += `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="${Math.max(1.5, cell / 22)}" stroke-opacity=".75" stroke-linejoin="round"/>`;
-    const [r0, c0] = g.seq[0], cx = x0 + c0 * cell + cell / 2, cy = y0 + r0 * cell + cell / 2;
-    s += `<circle cx="${cx}" cy="${cy}" r="${Math.max(3, cell / 9)}" fill="${col}"/>`;
-    if (cell >= 40) nums += `<text x="${x0 + c0 * cell + 4}" y="${y0 + r0 * cell + 14}" font-size="12" font-weight="600" fill="${col}">P${i + 1}</text>`;
+    const col = PAL[i % PAL.length], dim = selPort >= 0 && i !== selPort ? ' class="dim"' : '';
+    const pts = g.seq.map(([r, c]) => `${X(c) + cell / 2},${Y(r) + cell / 2}`).join(' ');
+    const [r0, c0] = g.seq[0], cx = X(c0) + cell / 2, cy = Y(r0) + cell / 2, sw = Math.max(1.6, cell / 24);
+    lines += `<g${dim} pointer-events="none"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="${sw * 2.2}" stroke-opacity=".18" stroke-linejoin="round" stroke-linecap="round"/>` +
+      `<polyline class="flow" points="${pts}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>` +
+      `<circle cx="${cx}" cy="${cy}" r="${Math.max(4, cell / 7)}" fill="${col}" stroke="#0b0d12" stroke-width="2"/>` +
+      (cell >= 34 ? `<text x="${cx}" y="${cy}" dy=".35em" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="${Math.min(10, cell / 6)}" font-weight="700" fill="#fff">${i + 1}</text>` : '') + '</g>';
   });
-  svg.innerHTML = s + nums;
-  $('leg').innerHTML = P.groups.map((g, i) => `<span><i style="background:${PAL[i % PAL.length]}"></i>Port ${i + 1}: ${g.n} Module · ${fmt(g.n * p.mw * p.mh)} px</span>`).join('') +
-    (P.groups.length ? '<span>● Kabelstart · Zahl = Reihenfolge am Kabel</span>' : '');
+  const lab = view === 'back' ? ['rechts (von vorne)', 'links (von vorne)'] : ['links', 'rechts'];
+  const foot = `<text x="${x0}" y="${Hd - 6}" font-size="11" fill="#5d6476" font-family="Inter,sans-serif">${lab[0]}</text><text x="${x0 + gw}" y="${Hd - 6}" text-anchor="end" font-size="11" fill="#5d6476" font-family="Inter,sans-serif">${lab[1]}</text><text x="${x0 + gw / 2}" y="${Hd - 6}" text-anchor="middle" font-size="11" fill="#8d94a5" font-family="Inter,sans-serif">${view === 'back' ? 'Ansicht von hinten – so stehst du beim Verkabeln' : 'Ansicht von vorne (Publikum)'}</text>`;
+  svg.innerHTML = mods + lines + foot;
+  $('leg').innerHTML = P.groups.map((g, i) => `<button type="button" class="pc" data-port="${i}" aria-pressed="${selPort === i}"><i style="background:${PAL[i % PAL.length]}">${i + 1}</i><span class="pl">Port ${i + 1}</span><small>${g.n} Mod. · ${Math.round(g.n * p.mw * p.mh / p.cap * 100)} %</small></button>`).join('');
+  showInfo(p, P);
 }
 
-function card(n, t, body) { return `<article class="card"><h3><small>${n}</small>${t}</h3>${body}</article>`; }
-const dl = rows => `<dl>${rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
+function showInfo(p, P) {
+  const el = $('info');
+  if (selMod) {
+    const [r, c] = selMod; let pi = -1, j = 0;
+    P.groups.forEach((g, i) => g.seq.forEach(([rr, cc], k) => { if (rr === r && cc === c) { pi = i; j = k; } }));
+    el.innerHTML = `<span>Reihe <b>${r + 1}</b> · Spalte <b>${c + 1}</b></span>` + (pi >= 0 ? `<span>Port <b style="color:${PAL[pi % PAL.length]}">${pi + 1}</b> · Nr. <b>${j + 1}</b> von ${P.groups[pi].n}</span>` : '') +
+      `<span>Pixel x <b>${c * p.mw}–${(c + 1) * p.mw - 1}</b> · y <b>${r * p.mh}–${(r + 1) * p.mh - 1}</b></span>`;
+  } else if (selPort >= 0 && P.groups[selPort]) {
+    const g = P.groups[selPort], [r0, c0] = g.seq[0], [r1, c1] = g.seq[g.seq.length - 1];
+    el.innerHTML = `<span>Port <b style="color:${PAL[selPort % PAL.length]}">${selPort + 1}</b>: ${g.n} Module · ${fmt(g.n * p.mw * p.mh)} px</span><span>Start Reihe ${r0 + 1}/Spalte ${c0 + 1} → Ende Reihe ${r1 + 1}/Spalte ${c1 + 1}</span><span>${g.down ? 'von oben nach unten' : 'von links nach rechts'}</span>`;
+  } else el.textContent = 'Modul antippen für Details · Port antippen zum Hervorheben';
+}
 
+/* ---------- Checkliste ---------- */
+const DONE = 'ledwand.done';
+const loadDone = () => { try { return JSON.parse(localStorage.getItem(DONE)) || {}; } catch { return {}; } };
+const sig = p => `${p.cols}x${p.rows}-${p.mw}x${p.mh}-${p.way}-${p.fps}`;
+const steps = a => `<ol>${a.filter(Boolean).map(x => `<li><span>${x}</span></li>`).join('')}</ol>`;
+const path = (...a) => `<span class="path">${a.join(' › ')}</span>`;
+const note = t => `<p class="note">${t}</p>`;
+
+function buildSteps(p, P) {
+  const I = P.input, maxN = P.maxN;
+  const portList = P.groups.map((g, i) => `P${i + 1}: ${g.n}`).join(' · ');
+  const was = I.full && !I.exact ? 'Standard' : '';
+  return [
+    { id:'kabel', t:'Verkabeln', s:`${P.portsUsed} Ports · ${portList}`, b: P.mode === 'none' ? '<p class="note">Diese Wand lässt sich nicht automatisch aufteilen.</p>' : steps([
+      `Controller-<b>Port 1</b> an das Startmodul von Port 1 – im Plan der Punkt mit der „1“ (oben links).`,
+      'Von dort Modul zu Modul in Zahlenreihenfolge weiter (Ausgang → Eingang).',
+      `Genauso für Port 2 bis ${P.portsUsed}. Ein Port schafft maximal <b>${maxN} Module</b>.`,
+      'Tipp: Oben „Ansicht hinten“ wählen – dann siehst du den Plan so, wie du hinter der Wand stehst.']) },
+    { id:'screen', t:'Bildschirm einrichten', s:`${fmt(P.W)} × ${fmt(P.H)} · ${P.mode === 'rows' ? 'Schnellkonfiguration' : 'Weboberfläche'}`, b: P.mode === 'rows' ? steps([
+      `Hauptmenü › ${path('Screen Configuration', 'Quick Configuration')}`,
+      `<b>Cabinet Row Qty</b> (Reihen) = <b>${p.rows}</b>`,
+      `<b>Cabinet Column Qty</b> (Spalten) = <b>${p.cols}</b>`,
+      `<b>Port 1 Cabinet Qty</b> (Module an Port 1) = <b>${P.groups[0].n}</b>`,
+      '<b>Data Flow (Front View)</b> durchdrehen, bis das Muster „oben links → rechts → Reihe runter → zurück“ passt. Die Wand zeigt es sofort.',
+      'Passt das Bild ohne Überlappung: <b>Knopf drücken = speichern</b>.']) :
+      steps([
+      'Laptop per Netzwerkkabel an den <b>ETHERNET</b>-Steueranschluss (nicht an Port 1–10). Laptop-IP <code>192.168.0.20</code>, Maske <code>255.255.255.0</code>.',
+      'Im Browser <code>http://192.168.0.10</code> öffnen.',
+      `Reiter ${path('Screen')} öffnen.`,
+      '<b>Ethernet-Port 1</b> wählen und die Module in Plan-Reihenfolge anklicken bzw. mit gedrückter Maus ziehen.',
+      ...P.groups.slice(1).map((g, i) => `<b>Port ${i + 2}</b> wählen, seine ${g.n} Module in Plan-Reihenfolge anklicken.`),
+      'Der Auslastungsbalken jedes Ports darf nicht über 100 % gehen.',
+      `Kontrolle am Gerät: „Bildschirm <span class="mono">${P.W}×${P.H}@${p.fps}</span>“.`]) +
+      note('Die Schnellkonfiguration am Gerät kann diese Aufteilung nicht – deshalb über die Weboberfläche.') },
+    I.full ? { id:'input', t:'Eingang', s:`nichts einstellen · ${I.w} × ${I.h} @ ${p.fps}`, b:
+      `<p class="none">${I.exact ? 'Echtes 16:9' : 'Annähernd 16:9'} – keine benutzerdefinierte Auflösung nötig. Der Controller meldet dem Laptop von sich aus ${I.w} × ${I.h}.</p>` + steps([
+      `Kontrolle auf dem Startbildschirm: „Ebene1 HDMI 1 <span class="mono">${I.w}×${I.h}@${p.fps}</span>“.`,
+      `Steht dort noch eine eigene Auflösung von früher (z. B. 3072×600): Hauptmenü › ${path('Input Settings', 'EDID')} wieder auf <b>Standard</b> ${I.w} × ${I.h}, ${p.fps} Hz → <b>Apply</b>, HDMI kurz ab- und wieder anstecken.`,
+      I.w > 1920 ? '4K mit 60 Hz braucht <b>HDMI 1</b> (HDMI 2.0) und ein 4K60-fähiges Kabel bzw. Adapter.' : '']) } :
+    { id:'input', t:'Eingang einstellen', s:`benutzerdefiniert ${fmt(I.w)} × ${fmt(I.h)} @ ${p.fps}`, b: steps([
+      `Hauptmenü › ${path('Input Settings', 'Input Source')} = <b>HDMI 1</b> (HDMI 2.0)`,
+      `${path('Capacity')} = <b>${I.cap}</b>${I.cap === 'DL' ? ' – SL schafft nur 2048 px Breite' : ''}`,
+      I.custom ? `EDID › <b>Custom</b>: <b>Width ${I.w}</b>, <b>Height ${I.h}</b>, <b>Frame Rate ${p.fps} Hz</b> → <b>Apply</b>` : `EDID › <b>Standard</b>: ${I.w} × ${I.h}, ${p.fps} Hz → <b>Apply</b>`,
+      'HDMI-Kabel am Laptop <b>ab- und wieder anstecken</b>, damit Windows die neue Auflösung liest.',
+      `Kontrolle: „Ebene1 HDMI 1 <span class="mono">${I.w}×${I.h}@${p.fps}</span>“`]) +
+      (I.custom && I.h > P.H ? note(`Die Höhe ist auf ${I.h} angehoben, weil der Controller kleinere benutzerdefinierte Höhen nicht annimmt. Die unteren ${I.h - P.H} Zeilen werden nicht angezeigt.`) : '') },
+    { id:'win', t:'Windows', s:`${I.w} × ${I.h} · ${p.fps} Hz · 100 %`, b: steps([
+      `Einstellungen › ${path('System', 'Anzeige')} › <b>Erkennen</b>`,
+      'Mehrere Bildschirme: <b>Diese Anzeigen erweitern</b>',
+      `LED-Bildschirm anklicken › Auflösung <b>${I.w} × ${I.h}</b>${I.full ? ' (meist schon „empfohlen“)' : ''}`,
+      'Skalierung <b>100 %</b>',
+      `Erweiterte Anzeige › Bildwiederholrate <b>${p.fps} Hz</b> (nicht ${p.fps === 60 ? '59,94' : '49,95'})`]) },
+    { id:'layer', t:'Ebene 1', s: I.full ? `Full Screen · füllt ${fmt(P.W)} × ${fmt(P.H)}` : `Pixel to Pixel · 0 / 0`, b: steps([
+      `Hauptmenü › ${path('Layer Settings', 'Layer Settings')}`,
+      '<b>Layer No.</b> = <b>1</b>, <b>Layer Status</b> = <b>Ein</b>, <b>Input Source</b> = <b>HDMI 1</b>',
+      I.full ? `<b>Scaling Mode</b> = <b>Full Screen</b> – das Bild füllt die ganze Wand ${fmt(P.W)} × ${fmt(P.H)}` : `<b>Scaling Mode</b> = <b>Pixel to Pixel</b> (1:1) – oder <b>Custom</b> mit <b>H Width ${I.w}</b>, <b>V Height ${I.h}</b>`,
+      '<b>Initial X</b> = <b>0</b>, <b>Initial Y</b> = <b>0</b>']) +
+      (I.full && !I.exact ? note(`Durch das Strecken werden Inhalte ${de(Math.abs(P.dev) * 100, 1)} % ${P.dev > 0 ? 'breiter' : 'schmaler'} – bei Kreisen und Logos kaum zu sehen.`) : '') +
+      (I.crop ? note(`Die Ebene ist ${I.h - P.H} Zeilen höher als die Wand – was unten übersteht, wird nicht angezeigt. Alternativ ${path('Input Source', 'Input Crop')}: Ein, H Width ${P.W}, V Height ${P.H}, X 0, Y 0, Ebene ${P.W} × ${P.H}.`) : '') },
+    { id:'sync', t:'Synchronisation', s:'Sync To = HDMI 1', b: steps([
+      `Hauptmenü › ${path('Advanced Settings', 'Synchronization')}`,
+      '<b>Sync To</b> = <b>HDMI 1</b> – die Wand läuft im Takt des Laptops, am ruhigsten bei Laufschriften.',
+      `Alternativ <b>Internal</b> mit <b>${p.fps} Hz</b> – dann muss der Laptop genau ${p.fps},000 Hz liefern.`]) },
+    { id:'obs', t:'OBS', s:`Leinwand ${I.w} × ${I.h} · ${p.fps} FPS`, b: steps([
+      `Einstellungen › Video: Basis- und Ausgabeauflösung <b>${I.w} × ${I.h}</b>, <b>${p.fps} FPS</b>`,
+      I.full ? 'Inhalte ganz normal in 16:9 über die volle Fläche – fertige Videos, Folien und Grafiken passen direkt.' : `Inhalte <b>${P.W} × ${P.H}</b> bei <b>0 / 0</b>${I.crop && !I.tooWide ? ', der Rest bleibt schwarz' : ''}`,
+      'Rechtsklick in die Vorschau › <b>Vollbild-Projektor</b> › LED-Bildschirm',
+      `Browserquellen: „Benutzerdefinierte Bildrate“ <b>${p.fps}</b>`]) },
+    { id:'check', t:'Prüfen & Helligkeit', s:'Testbild · Helligkeit 20–40 %', b: steps([
+      `Hauptmenü › ${path('Display Control', 'Test Pattern')} › <b>Grid</b>: leuchten alle Module, ist das Raster durchgehend? Danach ausschalten.`,
+      I.full ? 'Testbild unten in OBS einfügen, Rechtsklick › Transformieren › <b>Auf Bildschirmgröße strecken</b> (Strg + S).' : 'Testbild unten in OBS bei <b>0 / 0</b> einfügen.',
+      'Rahmen an allen vier Kanten sichtbar, Nummern in der richtigen Reihenfolge, Kreis rund?',
+      `Hauptmenü › ${path('Screen Brightness')}: drehen, Wand beobachten, drücken = übernehmen. Innen reichen meist 20–40 %.`]) },
+    { id:'preset', t:'Preset speichern', s:'PRESET › Save', b: steps([
+      'Vorne <b>PRESET</b> drücken (oder Hauptmenü › Preset Settings).',
+      'Freien Platz wählen › <b>Save</b>.',
+      'Später: PRESET › Preset wählen › <b>Load</b> – oder direkt die Zifferntaste.',
+      'Testaufbauten auf einen anderen Platz, damit die echte Wand nicht überschrieben wird.']) },
+  ];
+}
+
+function renderSteps(p, P) {
+  const list = buildSteps(p, P), d = loadDone()[sig(p)] || [];
+  const open = new Set([...document.querySelectorAll('.step[open]')].map(e => e.dataset.id));
+  $('cards').innerHTML = list.map((s, i) => `<details class="step${d.includes(s.id) ? ' done' : ''}" data-id="${s.id}"${open.has(s.id) ? ' open' : ''}>
+    <summary><span class="num">${i + 1}</span><div><h3>${s.t}</h3><div class="sum">${s.s}</div></div><span class="chev">▼</span>
+    <button type="button" class="chk" data-done="${s.id}" aria-label="${s.t} erledigt" aria-pressed="${d.includes(s.id)}">✓</button></summary>
+    <div class="body">${s.b}</div></details>`).join('');
+  prog();
+}
+function prog() {
+  const all = document.querySelectorAll('.step').length, done = document.querySelectorAll('.step.done').length;
+  $('progtxt').textContent = `${done} / ${all}`; $('progbar').style.width = (all ? done / all * 100 : 0) + '%';
+}
+$('cards').addEventListener('click', e => {
+  const b = e.target.closest('[data-done]'); if (!b) return;
+  e.preventDefault();
+  const st = b.closest('.step'), on = st.classList.toggle('done'); b.setAttribute('aria-pressed', on);
+  const all = loadDone(), k = sig(last.p), a = new Set(all[k] || []); on ? a.add(b.dataset.done) : a.delete(b.dataset.done); all[k] = [...a];
+  try { localStorage.setItem(DONE, JSON.stringify(all)); } catch {}
+  prog();
+  if (on) { st.open = false; const nx = st.nextElementSibling; if (nx && !nx.classList.contains('done')) nx.open = true; }
+});
+$('reset').addEventListener('click', () => { const all = loadDone(); delete all[sig(last.p)]; try { localStorage.setItem(DONE, JSON.stringify(all)); } catch {} renderSteps(last.p, last.P); });
+
+/* ---------- Gesamtausgabe ---------- */
 function render() {
   const p = read();
   if (!(p.cols && p.rows && p.mw && p.mh)) return;
   const P = plan(p); last = { p, P };
   $('wayset').hidden = !P.near;
+  $('wayhint').textContent = P.near ? (p.way === 'A' ? `Standard ${P.input.w} × ${P.input.h}, ${de(Math.abs(P.dev) * 100, 1)} % gestreckt` : `Eigene Auflösung ${fmt(P.input.w)} × ${fmt(P.input.h)}, unverzerrt`) : '';
   const sizeW = p.cols * p.cw / 100, sizeH = p.rows * p.ch / 100;
   $('res').textContent = `${fmt(P.W)} × ${fmt(P.H)}`;
-  $('sub').textContent = `${ratio(P.W, P.H)} · ${fmt(P.total)} Pixel · ${sizeW.toLocaleString('de-DE')} × ${sizeH.toLocaleString('de-DE')} m · ${P.portsUsed} Port${P.portsUsed === 1 ? '' : 's'}`;
-  $('msgs').innerHTML = P.msgs.map(([k, t]) => `<p class="${k}">${t}</p>`).join('');
+  $('ressub').textContent = `${de(sizeW)} × ${de(sizeH)} m · ${p.cols} × ${p.rows} = ${p.cols * p.rows} Module · ${fmt(P.total)} px · ca. ${de(p.cw * 10 / p.mw, 2)} mm Pitch`;
+  $('fmt').innerHTML = ratio(P.W, P.H);
+  $('fmtsub').innerHTML = P.std ? '<span class="badge ok">16:9</span>' : P.near ? `<span class="badge mid">≈ 16:9</span> ${P.dev > 0 ? '+' : '−'}${de(Math.abs(P.dev) * 100, 1)} %` : '<span class="badge no">eigenes Format</span>';
+  $('pts').textContent = P.portsUsed;
+  $('ptssub').textContent = `von ${p.ports} · max. ${P.maxN} Mod./Port`;
+  $('msgs').innerHTML = P.msgs.map(([k, t]) => `<div class="msg ${k}">${t}</div>`).join('');
+  document.querySelectorAll('.chip').forEach(b => { const [c, r] = b.dataset.q.split(','); b.setAttribute('aria-pressed', +c === p.cols && +r === p.rows && p.mw === 256 && p.mh === 256 && p.cw === 50 && p.ch === 50); });
+  if (selPort >= P.portsUsed) selPort = -1;
+  if (selMod && (selMod[0] >= p.rows || selMod[1] >= p.cols)) selMod = null;
   drawDia(p, P);
-  const I = P.input, pitch = p.cw * 10 / p.mw;
-  const first = P.groups[0]?.n || 0;
-  const maxN = Math.floor(Math.floor(p.cap * p.load / 100) / (p.mw * p.mh));
-  const steps = a => `<ol>${a.map(x => `<li>${x}</li>`).join('')}</ol>`;
-  const path = (...a) => `<b>${a.join(' → ')}</b>`;
-  const portList = P.groups.map((g, i) => `Port ${i + 1}: ${g.n} Module`).join(', ');
-  const cards = [
-    card('1', 'Die Wand', dl([['Auflösung', `${fmt(P.W)} × ${fmt(P.H)} px`], ['Seitenverhältnis', ratio(P.W, P.H)], ['Module', `${p.cols} × ${p.rows} = ${p.cols * p.rows}`], ['Größe', `${sizeW.toLocaleString('de-DE')} × ${sizeH.toLocaleString('de-DE')} m`], ['Pixelabstand', `ca. ${pitch.toLocaleString('de-DE', { maximumFractionDigits: 2 })} mm`], ['Pixel gesamt', fmt(P.total)]])),
-    card('2', 'Verkabelung', P.mode === 'none' ? '<p class="warn">Diese Wand lässt sich nicht automatisch aufteilen.</p>' :
-      dl([['Ports belegt', `${P.portsUsed} (Port 1–${P.portsUsed})`], ['Max. Module je Port', maxN], ['Aufteilung', portList], ['Start', 'Port 1 oben links, nach rechts']]) +
-      '<p class="note">Netzwerkkabel genau wie im Plan oben stecken: Port 1 des Controllers an das Startmodul von P1 (Punkt im Plan), dann von Modul zu Modul in Zahlenreihenfolge – genauso für die weiteren Ports.</p>'),
-    card('3', 'Bedienung am Controller', steps([
-      'Auf dem Startbildschirm den <b>Drehknopf drücken</b> → Hauptmenü öffnet sich.',
-      '<b>Drehen</b> = Menüpunkt wählen bzw. Wert ändern, <b>Drücken</b> = öffnen bzw. bestätigen.',
-      '<b>ESC</b>-Taste = eine Ebene zurück.',
-      'Menünamen stehen hier wie im englischen Handbuch, in Klammern die deutsche Bedeutung. Auf deutscher Oberfläche heißen sie sinngemäß gleich.',
-      `Am PC geht vieles bequemer im Browser: Adresse des Controllers eingeben (z. B. <code>http://192.168.0.10</code>) – das ist die Weboberfläche „Unico“.`])),
-    card('4', 'Bildschirm einrichten', P.mode === 'rows' ? steps([
-      `Hauptmenü → ${path('Screen Configuration', 'Quick Configuration')} (Bildschirmkonfiguration → Schnellkonfiguration)`,
-      `<b>Cabinet Row Qty</b> (Anzahl Reihen) = <b>${p.rows}</b>`,
-      `<b>Cabinet Column Qty</b> (Anzahl Spalten) = <b>${p.cols}</b>`,
-      `<b>Port 1 Cabinet Qty</b> (Module an Port 1) = <b>${P.groups[0].n}</b>`,
-      '<b>Data Flow (Front View)</b> (Datenfluss, Ansicht von vorne) öffnen und durchdrehen, bis das Muster „oben links → rechts → Reihe runter → zurück“ passt. Die Wand zeigt das Ergebnis sofort.',
-      'Wenn das Bild ohne Überlappung oder Wiederholung erscheint: <b>Knopf drücken = speichern</b>.']) :
-      `<p class="note">Diese Aufteilung kann die Schnellkonfiguration am Gerät nicht. Deshalb über die Weboberfläche:</p>` + steps([
-      'PC per Netzwerkkabel mit dem Steuer-Netzwerkanschluss des Controllers verbinden, PC-IP z. B. <code>192.168.0.20</code>, Maske <code>255.255.255.0</code>.',
-      'Im Browser <code>http://192.168.0.10</code> öffnen und den Controller in der Geräteliste wählen.',
-      `Reiter ${path('Screen')} (Bildschirm) öffnen.`,
-      'Unten <b>Ethernet-Port 1</b> wählen, dann im Arbeitsbereich die Module in der Reihenfolge des Plans anklicken bzw. mit gedrückter Maus ziehen.',
-      ...P.groups.slice(1).map((g, i) => `<b>Port ${i + 2}</b> wählen und seine ${g.n} Module in Plan-Reihenfolge anklicken.`),
-      'Der Balken unter jedem Port zeigt dessen Auslastung – er darf nicht über 100 % gehen.',
-      `Bildschirmauflösung prüfen: <b>${fmt(P.W)} × ${fmt(P.H)}</b>. Auf dem Startbildschirm des Controllers steht dann „Bildschirm ${P.W}×${P.H}@${p.fps}“.`])),
-    card('5', 'Eingang einstellen', steps([
-      `Hauptmenü → Eingangseinstellungen (Input Settings) → ${path('Input Source')} = <b>HDMI 1</b> (der HDMI-2.0-Eingang)`,
-      `${path('Capacity')} (Anschlusskapazität) = <b>${I.cap}</b>${I.cap === 'DL' ? ' – SL schafft nur 2048 px Breite' : ''}`,
-      I.custom ? `Auflösung bzw. EDID → <b>Custom</b> (Benutzerdefiniert): <b>Width ${I.w}</b>, <b>Height ${I.h}</b>, <b>Frame Rate ${p.fps} Hz</b> → <b>Apply</b> (Anwenden)` : `Auflösung bzw. EDID → <b>Standard</b>: <b>${I.w} × ${I.h}</b>, <b>${p.fps} Hz</b> → <b>Apply</b>${I.full ? ' (normales 16:9 – Windows erkennt das ohne Weiteres)' : ''}`,
-      'HDMI-Kabel am Laptop <b>abziehen und wieder einstecken</b>, damit Windows die neue Auflösung liest.',
-      `Kontrolle auf dem Startbildschirm: „Ebene1 HDMI 1 <b>${I.w}×${I.h}@${p.fps}</b>“`]) +
-      (I.custom && I.h > P.H ? `<p class="note">Die Höhe ist auf ${I.h} angehoben, weil der Controller kleinere benutzerdefinierte Höhen nicht annimmt. Die unteren ${I.h - P.H} Zeilen werden nicht angezeigt.</p>` : '')),
-    card('6', 'Windows', steps(['Einstellungen → System → Anzeige → <b>Erkennen</b>', 'Mehrere Bildschirme: <b>Diese Anzeigen erweitern</b>', `LED-Bildschirm anklicken → Auflösung <b>${I.w} × ${I.h}</b>`, 'Skalierung <b>100 %</b>', `Erweiterte Anzeige → Bildwiederholrate <b>${p.fps} Hz</b> (nicht ${p.fps === 60 ? '59,94' : '49,95'})`])),
-    card('7', 'Ebene 1 einstellen', steps([
-      `Hauptmenü → ${path('Layer Settings', 'Layer Settings')} (Ebeneneinstellungen)`,
-      '<b>Layer No.</b> (Ebene) = <b>1</b>, <b>Layer Status</b> = <b>Ein</b>',
-      '<b>Input Source</b> (Eingang) = <b>HDMI 1</b>',
-      I.full ? `<b>Scaling Mode</b> (Skalierung) = <b>Full Screen</b> (Vollbild) – das 16:9-Bild füllt die ganze Wand ${fmt(P.W)} × ${fmt(P.H)}. Oder <b>Custom</b> mit <b>H Width ${P.W}</b>, <b>V Height ${P.H}</b>.` : `<b>Scaling Mode</b> (Skalierung) = <b>Pixel to Pixel</b> (1:1) – oder <b>Custom</b> mit <b>H Width ${I.w}</b>, <b>V Height ${I.h}</b>`,
-      '<b>Initial X</b> = <b>0</b>, <b>Initial Y</b> = <b>0</b>']) +
-      (I.crop ? `<p class="note">Die Ebene ist ${I.h - P.H} Zeilen höher als die Wand – was unten übersteht, wird nicht angezeigt. Alternativ unter Input Source → <b>Input Crop</b> (Zuschnitt): Status Ein, H Width ${P.W}, V Height ${P.H}, Initial X 0, Initial Y 0, und die Ebene auf ${P.W} × ${P.H}.</p>` : '')),
-    card('8', 'Synchronisation', steps([
-      `Hauptmenü → ${path('Advanced Settings', 'Synchronization')} (Erweitert → Synchronisation)`,
-      '<b>Sync To</b> = <b>HDMI 1</b>: Die Wand läuft im Takt des Laptops – am ruhigsten bei Laufschriften.',
-      `Alternativ <b>Internal</b> (Intern) mit <b>${p.fps} Hz</b> – dann muss der Laptop genau ${p.fps},000 Hz liefern.`])),
-    card('9', 'Prüfen & Helligkeit', steps([
-      `Hauptmenü → ${path('Display Control', 'Test Pattern')} (Testbild) → <b>Grid</b> (Gitter): prüft, ob alle Module leuchten und das Raster durchgehend ist. Danach wieder ausschalten.`,
-      I.full ? 'Testbild unten in OBS einfügen und mit Rechtsklick → Transformieren → <b>Auf Bildschirmgröße strecken</b> (Strg + S) auf die ganze Fläche ziehen: Rahmen an allen vier Kanten sichtbar, Nummern in der richtigen Reihenfolge?' : 'Testbild unten in OBS bei 0 / 0 einfügen: Rahmen an allen vier Kanten sichtbar, Nummern 1 … in der richtigen Reihenfolge?',
-      `Hauptmenü → ${path('Screen Brightness')} (Helligkeit): Knopf drehen, Wand beobachten, Knopf drücken = übernehmen. Innen meist 20–40 % ausreichend.`])),
-    card('10', 'OBS', steps([`Einstellungen → Video: Basis- und Ausgabe-Auflösung <b>${I.w} × ${I.h}</b>, <b>${p.fps} FPS</b>`, I.full ? `Inhalte ganz normal in 16:9 über die volle Fläche ${I.w} × ${I.h} – Kreise und Logos werden auf der Wand um ${(Math.abs(P.dev) * 100).toLocaleString('de-DE', { maximumFractionDigits: 1 })} % ${P.dev > 0 ? 'breiter' : 'schmaler'}` : `Inhalte <b>${P.W} × ${P.H}</b> bei <b>0 / 0</b>${I.crop && !I.tooWide ? ', Rest bleibt schwarz' : ''}`, 'Rechtsklick in die Vorschau → <b>Vollbild-Projektor</b> → LED-Bildschirm', `Browserquellen: „Benutzerdefinierte Bildrate“ <b>${p.fps}</b>`])),
-    card('11', 'Preset speichern', steps([
-      'Vorne die Taste <b>PRESET</b> drücken (oder Hauptmenü → Preset Settings).',
-      'Freien Preset-Platz wählen, Knopf drücken → <b>Save</b> (Speichern).',
-      'Später laden: PRESET → Preset wählen → <b>Load</b> – oder direkt die Zifferntaste des Presets drücken.',
-      'Für Testaufbauten einen anderen Platz nehmen, damit die echte Wand nicht überschrieben wird.'])),
-  ];
-  $('cards').innerHTML = cards.join('');
-  drawTest(p, P);
+  renderSteps(p, P);
+  drawTest();
 }
 
-function drawTest(p, P) {
-  const cv = $('tb'), W = P.W, H = P.H, sc = Math.min(1, 1600 / W);
-  cv.width = Math.round(W * sc); cv.height = Math.round(H * sc);
-  paint(cv.getContext('2d'), p, P, sc);
+/* ---------- Testbild ---------- */
+function drawTest() {
+  if (!last) return;
+  const { p, P } = last, cv = $('tb'), full = document.fullscreenElement === $('tbwrap');
+  const sc = full ? 1 : Math.min(1, 1600 / P.W);
+  cv.width = Math.round(P.W * sc); cv.height = Math.round(P.H * sc);
+  paint(cv.getContext('2d'), p, P, sc, tbMode);
+  $('tbhint').textContent = (tbMode === 'mod' ? 'Jedes Modul mit Nummer, Port-Farbe und 1-px-Rahmen. ' : tbMode === 'geo' ? 'Raster, Kreise und Ecken – Kreise müssen rund sein, alle Ecken sichtbar. ' : 'Farbbalken und Graustufen – prüft Farbe, Helligkeit und Gleichmäßigkeit. ') +
+    (last.P.input.full ? 'In OBS einfügen und mit Strg + S auf Bildschirmgröße strecken.' : 'In OBS bei 0 / 0 einfügen.');
 }
-function paint(g, p, P, sc) {
-  const W = P.W * sc, H = P.H * sc, mw = p.mw * sc, mh = p.mh * sc;
-  const portOf = {}; P.groups.forEach((gr, i) => gr.seq.forEach(([r, c]) => portOf[r + ',' + c] = i));
-  g.fillStyle = '#111'; g.fillRect(0, 0, W, H);
-  for (let r = 0; r < p.rows; r++) for (let c = 0; c < p.cols; c++) {
-    const x = c * mw, y = r * mh, i = portOf[r + ',' + c] ?? 0;
-    g.fillStyle = PAL[i % PAL.length]; g.globalAlpha = .55; g.fillRect(x, y, mw, mh); g.globalAlpha = 1;
-    g.strokeStyle = '#fff'; g.lineWidth = Math.max(1, sc); g.strokeRect(x + .5, y + .5, mw - 1, mh - 1);
-    g.beginPath(); g.moveTo(x, y); g.lineTo(x + mw, y + mh); g.moveTo(x + mw, y); g.lineTo(x, y + mh); g.globalAlpha = .35; g.stroke(); g.globalAlpha = 1;
-    g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = `600 ${Math.max(8, Math.min(mw, mh) * .28)}px Literata, Georgia, serif`; g.fillText(r * p.cols + c + 1, x + mw / 2, y + mh / 2 - mh * .06);
-    g.font = `${Math.max(6, Math.min(mw, mh) * .1)}px Literata, Georgia, serif`; g.fillText(`Port ${i + 1}`, x + mw / 2, y + mh * .78);
+function paint(g, p, P, sc, mode) {
+  const W = P.W * sc, H = P.H * sc, mw = p.mw * sc, mh = p.mh * sc, u = Math.min(W, H);
+  const portOf = {}; P.groups.forEach((gr, i) => gr.seq.forEach(([r, c], j) => portOf[r + ',' + c] = [i, j]));
+  const F = (w, s) => `${w} ${Math.max(6, s)}px "Space Grotesk", Inter, sans-serif`;
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (mode === 'col') {
+    const bars = ['#ffffff','#ffff00','#00ffff','#00ff00','#ff00ff','#ff0000','#0000ff','#000000'];
+    const bh = H * .62; bars.forEach((c, i) => { g.fillStyle = c; g.fillRect(i * W / 8, 0, W / 8 + 1, bh); });
+    const steps = 16; for (let i = 0; i < steps; i++) { const v = Math.round(i / (steps - 1) * 255); g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(i * W / steps, bh, W / steps + 1, H * .2); }
+    const gr = g.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, '#000'); gr.addColorStop(1, '#fff'); g.fillStyle = gr; g.fillRect(0, bh + H * .2, W, H * .18);
+  } else {
+    const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#0d0f16'); bg.addColorStop(1, '#141826'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    for (let r = 0; r < p.rows; r++) for (let c = 0; c < p.cols; c++) {
+      const x = c * mw, y = r * mh, [i, j] = portOf[r + ',' + c] || [0, 0], col = PAL[i % PAL.length];
+      if (mode === 'mod') {
+        const gg = g.createLinearGradient(x, y, x + mw, y + mh); gg.addColorStop(0, col + '66'); gg.addColorStop(1, col + '1a');
+        g.fillStyle = gg; g.fillRect(x, y, mw, mh);
+        g.fillStyle = col; g.fillRect(x, y, mw, Math.max(2, mh * .035));
+        g.fillStyle = '#fff'; g.font = F(600, Math.min(mw, mh) * .3); g.fillText(r * p.cols + c + 1, x + mw / 2, y + mh * .46);
+        g.font = F(500, Math.min(mw, mh) * .09); g.fillStyle = 'rgba(255,255,255,.75)'; g.fillText(`P${i + 1} · ${j + 1}`, x + mw / 2, y + mh * .76);
+      }
+      g.strokeStyle = mode === 'mod' ? 'rgba(255,255,255,.85)' : 'rgba(255,255,255,.35)'; g.lineWidth = Math.max(1, sc); g.strokeRect(x + .5, y + .5, mw - 1, mh - 1);
+    }
+    if (mode === 'geo') {
+      g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 1; const st = mw / 4;
+      for (let x = 0; x <= W; x += st) { g.beginPath(); g.moveTo(x + .5, 0); g.lineTo(x + .5, H); g.stroke(); }
+      for (let y = 0; y <= H; y += st) { g.beginPath(); g.moveTo(0, y + .5); g.lineTo(W, y + .5); g.stroke(); }
+      g.lineWidth = Math.max(2, u * .006);
+      [[.45, '#ff3b4e'], [.3, '#3d8bff'], [.15, '#2fd18a']].forEach(([rr, c]) => { g.strokeStyle = c; g.beginPath(); g.arc(W / 2, H / 2, H * rr, 0, Math.PI * 2); g.stroke(); });
+      g.strokeStyle = '#fff'; g.beginPath(); g.moveTo(0, 0); g.lineTo(W, H); g.moveTo(W, 0); g.lineTo(0, H); g.globalAlpha = .25; g.stroke(); g.globalAlpha = 1;
+      const cr = u * .12; g.fillStyle = '#ffb020'; [[0, 0, 1, 1], [W, 0, -1, 1], [0, H, 1, -1], [W, H, -1, -1]].forEach(([x, y, a, b]) => { g.beginPath(); g.moveTo(x, y); g.lineTo(x + a * cr, y); g.lineTo(x, y + b * cr); g.closePath(); g.fill(); });
+      [[mw * .5, mh * .5, 'oben links'], [W - mw * .5, mh * .5, 'oben rechts'], [mw * .5, H - mh * .5, 'unten links'], [W - mw * .5, H - mh * .5, 'unten rechts']].forEach(([x, y, t]) => { g.fillStyle = '#fff'; g.font = F(600, Math.min(mw, mh) * .1); g.fillText(t, x, y); });
+    }
   }
   g.strokeStyle = '#fff'; g.lineWidth = 1; g.strokeRect(.5, .5, W - 1, H - 1);
-  g.font = `600 ${Math.max(10, H * .12)}px Literata, Georgia, serif`; g.lineWidth = Math.max(2, H * .012); g.strokeStyle = '#000';
-  const t = `${fmt(P.W)} × ${fmt(P.H)}`; g.strokeText(t, W / 2, H / 2); g.fillStyle = '#fff'; g.fillText(t, W / 2, H / 2);
+  // Mittellabel
+  const t = `${fmt(P.W)} × ${fmt(P.H)}`, fs = Math.max(10, Math.min(H * .1, W * .045));
+  g.font = F(700, fs); const tw = g.measureText(t).width + fs * 1.2, th = fs * 1.7;
+  g.fillStyle = 'rgba(8,10,15,.78)'; roundRect(g, W / 2 - tw / 2, H / 2 - th / 2, tw, th, th / 2); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = Math.max(1, sc); g.stroke();
+  g.fillStyle = '#fff'; g.fillText(t, W / 2, H / 2 + fs * .04);
 }
+function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 
 $('dl').addEventListener('click', () => {
   if (!last) return;
   const { p, P } = last, cv = document.createElement('canvas'); cv.width = P.W; cv.height = P.H;
-  paint(cv.getContext('2d'), p, P, 1);
+  paint(cv.getContext('2d'), p, P, 1, tbMode);
   cv.toBlob(async b => {
-    const name = `Testbild ${P.W}x${P.H}.jpg`;
+    const name = `Testbild ${tbMode === 'mod' ? 'Module' : tbMode === 'geo' ? 'Geometrie' : 'Farben'} ${P.W}x${P.H}.jpg`;
     try {
       const d = window.claude?.use ? await window.claude.use('downloads') : null;
-      if (d) { await d.save({ filename: name, data: b }); $('dlnote').textContent = 'Gespeichert.'; return; }
+      if (d) { await d.save({ filename: name, data: b }); $('dlnote').textContent = 'Gespeichert ✓'; return; }
     } catch (e) { $('dlnote').textContent = 'Speichern abgebrochen.'; return; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
   }, 'image/jpeg', .95);
 });
+if (document.fullscreenEnabled) { $('fs').hidden = false; $('fs').addEventListener('click', () => $('tbwrap').requestFullscreen().catch(() => {})); }
+document.addEventListener('fullscreenchange', drawTest);
+
+/* ---------- Bedienelemente ---------- */
+function seg(id, attr, fn) {
+  $(id).addEventListener('click', e => {
+    const b = e.target.closest(`[data-${attr}]`); if (!b) return;
+    $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); fn(b.dataset[attr]);
+  });
+}
+const setSeg = (id, attr, v) => $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset[attr] === String(v)));
+seg('wayseg', 'way', v => { $('way').value = v; render(); });
+seg('fpsseg', 'fps', v => { $('fps').value = v; render(); });
+seg('viewseg', 'view', v => { view = v; drawDia(last.p, last.P); });
+seg('tbseg', 'tb', v => { tbMode = v; drawTest(); });
+
+$('dia').addEventListener('click', e => {
+  const m = e.target.closest('.m'); if (!m) { selMod = null; showInfo(last.p, last.P); drawDia(last.p, last.P); return; }
+  const r = +m.dataset.r, c = +m.dataset.c;
+  selMod = selMod && selMod[0] === r && selMod[1] === c ? null : [r, c];
+  drawDia(last.p, last.P);
+});
+$('leg').addEventListener('click', e => {
+  const b = e.target.closest('[data-port]'); if (!b) return;
+  const i = +b.dataset.port; selPort = selPort === i ? -1 : i; selMod = null; drawDia(last.p, last.P);
+});
+
+document.querySelector('.quick').addEventListener('click', e => {
+  const b = e.target.closest('[data-q]'); if (!b) return;
+  const [c, r] = b.dataset.q.split(',');
+  Object.entries({ cols: c, rows: r, mw: 256, mh: 256, cw: 50, ch: 50 }).forEach(([k, v]) => $(k).value = v);
+  selPort = -1; selMod = null; render();
+});
 
 $('copy').addEventListener('click', async () => {
-  const txt = [...document.querySelectorAll('#cards .card')].map(c => c.innerText.trim()).join('\n\n');
-  const head = `LED-Wand ${$('res').textContent} (${$('sub').textContent})\n\n`;
-  try { await navigator.clipboard.writeText(head + txt); $('copy').textContent = 'Kopiert ✓'; } catch { $('copy').textContent = 'Kopieren nicht erlaubt'; }
+  const txt = [...document.querySelectorAll('#cards .step')].map((s, i) => {
+    const h = s.querySelector('h3').textContent, li = [...s.querySelectorAll('.body li, .body .none, .body .note')].map(x => '  – ' + x.innerText.trim());
+    return `${i + 1}. ${h}\n${li.join('\n')}`;
+  }).join('\n\n');
+  const head = `LED-Wand ${$('res').textContent} · ${$('ressub').textContent}\n\n`;
+  try { await navigator.clipboard.writeText(head + txt); $('copy').textContent = 'Kopiert ✓'; } catch { $('copy').textContent = 'Nicht erlaubt'; }
   setTimeout(() => $('copy').textContent = 'Checkliste kopieren', 1800);
 });
 
@@ -386,34 +657,28 @@ $('ctl').addEventListener('change', () => { const c = CTL[$('ctl').value]; if (c
 const KEY = 'ledwand.setups', FIELDS = ['cols','rows','mw','mh','cw','ch','ctl','fps','ports','load','cap','minh','way'];
 const loadS = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
 const storeS = a => { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch {} };
+const esc = s => String(s).replace(/[&<>"']/g, '');
 function listS() {
   const a = loadS();
-  $('saved').innerHTML = a.length ? a.map((s, i) => `<span><button type="button" data-l="${i}">${s.name.replace(/[&<>"']/g, '')}</button> <button type="button" data-d="${i}" aria-label="Löschen">×</button></span>`).join('') : '<span>Noch nichts gespeichert.</span>';
+  $('saved').innerHTML = a.length ? a.map((s, i) => `<span><button type="button" data-l="${i}">${esc(s.name)}</button><button type="button" data-d="${i}" aria-label="${esc(s.name)} löschen">×</button></span>`).join('') : '<span class="muted" style="border:0">Noch nichts gesichert.</span>';
 }
 $('save').addEventListener('click', () => {
-  const name = $('sname').value.trim() || `${$('cols').value}×${$('rows').value} Module`;
+  const name = $('sname').value.trim() || `${$('cols').value} × ${$('rows').value} Module`;
   const a = loadS().filter(s => s.name !== name); a.unshift({ name, v: Object.fromEntries(FIELDS.map(k => [k, $(k).value])) }); storeS(a); $('sname').value = ''; listS();
 });
 $('saved').addEventListener('click', e => {
   const l = e.target.dataset.l, d = e.target.dataset.d, a = loadS();
-  if (l != null) { FIELDS.forEach(k => { if (a[l].v[k] != null) $(k).value = a[l].v[k]; }); render(); }
+  if (l != null) { FIELDS.forEach(k => { if (a[l].v[k] != null) $(k).value = a[l].v[k]; }); setSeg('wayseg', 'way', $('way').value); setSeg('fpsseg', 'fps', $('fps').value); render(); }
   if (d != null) { a.splice(d, 1); storeS(a); listS(); }
 });
 
-document.querySelector('.quick').addEventListener('click', e => {
-  const b = e.target.closest('button[data-q]'); if (!b) return;
-  const [c, r] = b.dataset.q.split(',');
-  Object.entries({ cols: c, rows: r, mw: 256, mh: 256, cw: 50, ch: 50 }).forEach(([k, v]) => $(k).value = v);
-  render(); $('res').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-});
 $('f').addEventListener('input', render);
-$('f').addEventListener('change', render);
 $('f').addEventListener('submit', e => e.preventDefault());
-const ro = new ResizeObserver(() => last && drawDia(last.p, last.P)); ro.observe($('dia'));
+let rw = 0; new ResizeObserver(en => { const w = Math.round(en[0].contentRect.width); if (w !== rw) { rw = w; last && drawDia(last.p, last.P); } }).observe($('dia'));
 listS(); render();
+document.fonts?.ready.then(() => last && drawTest());
 }
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 <script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body>
 </html>
