@@ -27,6 +27,7 @@
   --grad:linear-gradient(100deg,var(--red),#b84dff 50%,var(--blue));
   --r:16px;--sans:Inter,system-ui,sans-serif;--disp:"Space Grotesk",Inter,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);overflow-x:clip;
   background-image:radial-gradient(900px 420px at 10% -10%,rgba(255,59,78,.10),transparent 60%),radial-gradient(900px 420px at 95% -5%,rgba(61,139,255,.12),transparent 60%);background-repeat:no-repeat}
@@ -54,6 +55,22 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 .chip[aria-pressed=true]{border-color:transparent;background:linear-gradient(var(--card),var(--card)) padding-box,var(--grad) border-box;border:1px solid transparent}
 @media(max-width:760px){.top{position:static}.top .wrap{flex-wrap:wrap;gap:4px 12px;padding-bottom:10px}.top .spacer{display:none}.quick{width:100%;display:grid;grid-template-columns:1fr 1fr;overflow:visible}.chip{width:100%}}
 
+/* Reiter (nur Handy) */
+.tabs{display:none}
+@media(max-width:980px){
+  body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(14,17,24,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  .tabs button{border:0;background:none;color:var(--faint);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;padding:6px 0;border-radius:10px;min-height:48px}
+  .tabs button span{font-size:18px;line-height:1}
+  .tabs button[aria-pressed=true]{color:var(--ink);background:var(--card2)}
+  body[data-tab] [data-tab]{display:none}
+  body[data-tab=wand] [data-tab=wand],body[data-tab=steps] [data-tab=steps],body[data-tab=test] [data-tab=test],body[data-tab=set] [data-tab=set]{display:block}
+  body[data-tab=wand] .layout[data-tab=wand]{display:grid}
+  body[data-tab=set] .layout{display:grid!important}
+  body[data-tab=set] .layout>section{display:none}
+  body:not([data-tab=wand]) .top .quick{display:none}
+  .custp[hidden]{display:none!important}
+}
 /* Benutzerdefiniert */
 .custp{margin-top:18px;animation:drop .2s ease-out}
 @keyframes drop{from{opacity:0;transform:translateY(-6px)}}
@@ -93,13 +110,16 @@ details.adv summary::before{content:"＋ "}details.adv[open] summary::before{con
 .muted{color:var(--dim);font-size:13px}
 
 /* Kennzahlen */
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stats .stat:not(.main){padding:11px 12px}.stats .stat:not(.main) .v{font-size:20px}.stats .stat .s{font-size:11px}}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
 .stat .k{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);font-weight:600}
+.stat.pw .v{color:#ffcf4a}
 .stat .v{font-family:var(--disp);font-size:clamp(22px,3vw,30px);font-weight:600;margin-top:4px;white-space:nowrap}
 .stat .s{font-family:var(--mono);font-size:12px;color:var(--dim);margin-top:2px}
-.stat.main{grid-column:span 2;background:linear-gradient(var(--card),var(--card)) padding-box,var(--grad) border-box;border:1px solid transparent}
+.stat.main{grid-column:span 2;}
+@media(max-width:700px){.stat.main{grid-column:1/-1}}
+.stat.main{background:linear-gradient(var(--card),var(--card)) padding-box,var(--grad) border-box;border:1px solid transparent}
 .stat.main .v{font-size:clamp(30px,5vw,46px);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .badge{display:inline-flex;align-items:center;gap:5px;font:600 11px var(--sans);text-transform:uppercase;letter-spacing:.06em;padding:3px 8px;border-radius:99px;vertical-align:middle;margin-left:6px}
 .badge.ok{background:rgba(47,209,138,.14);color:var(--ok)}.badge.mid{background:rgba(61,139,255,.15);color:#7fb0ff}.badge.no{background:rgba(255,176,32,.14);color:var(--warn)}
@@ -152,7 +172,9 @@ details.adv summary::before{content:"＋ "}details.adv[open] summary::before{con
 .sec{padding:26px 0 0}
 .sechead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px}
 .sechead h2{font-size:clamp(22px,3vw,28px);flex:1}
-.prog{display:flex;align-items:center;gap:10px;font:600 13px var(--mono);color:var(--dim)}
+.sechead .btn{flex:none}
+@media(max-width:600px){.sechead h2{flex:1 0 100%}.prog{flex:1}}
+.prog{display:flex;align-items:center;gap:10px;white-space:nowrap;font:600 13px var(--mono);color:var(--dim)}
 .prog .track{width:140px;height:6px;border-radius:9px;background:var(--card2);overflow:hidden}
 .prog .track div{height:100%;background:var(--grad);width:0;transition:width .3s}
 .steps{display:grid;gap:10px}
@@ -204,7 +226,7 @@ footer{padding:36px 0 calc(30px + env(safe-area-inset-bottom));color:var(--faint
 </header>
 
 <main class="wrap">
-<section class="panel custp" id="custpanel" hidden>
+<section class="panel custp" id="custpanel" data-tab="wand" hidden>
   <div class="custhead">
     <h2>Benutzerdefinierte Größe</h2>
     <div class="seg" id="cmseg">
@@ -224,8 +246,8 @@ footer{padding:36px 0 calc(30px + env(safe-area-inset-bottom));color:var(--faint
     <div class="custres" id="custres"></div>
   </div>
 </section>
-<div class="layout">
-  <aside class="panel">
+<div class="layout" data-tab="wand">
+  <aside class="panel" data-tab="set">
     <form id="f" autocomplete="off">
       <div class="ptitle">Aufbau</div>
       <fieldset class="grp">
@@ -301,6 +323,7 @@ footer{padding:36px 0 calc(30px + env(safe-area-inset-bottom));color:var(--faint
       <div class="stat main"><div class="k">Auflösung</div><div class="v" id="res"></div><div class="s" id="ressub"></div></div>
       <div class="stat"><div class="k">Format</div><div class="v" id="fmt"></div><div class="s" id="fmtsub"></div></div>
       <div class="stat"><div class="k">Ports</div><div class="v" id="pts"></div><div class="s" id="ptssub"></div></div>
+      <div class="stat pw"><div class="k">⚡ Strom</div><div class="v" id="pwr"></div><div class="s" id="pwrsub"></div></div>
     </div>
     <div class="panel wall">
       <div class="wallhead">
@@ -318,7 +341,7 @@ footer{padding:36px 0 calc(30px + env(safe-area-inset-bottom));color:var(--faint
       <div class="info" id="info">Modul antippen für Details · Port antippen zum Hervorheben</div>
       <div class="msgs" id="msgs"></div>
     </div>
-    <div class="panel wall" id="powpanel">
+    <div class="panel wall" id="powpanel" hidden>
       <div class="wallhead"><h2>⚡ Strom</h2><span class="muted" id="powsub"></span></div>
       <div class="pstats" id="pstats"></div>
       <div class="tscroll"><table class="ptab" id="ptab"></table></div>
@@ -327,7 +350,7 @@ footer{padding:36px 0 calc(30px + env(safe-area-inset-bottom));color:var(--faint
   </section>
 </div>
 
-<section class="sec">
+<section class="sec" data-tab="steps">
   <div class="sechead">
     <h2>Einrichten</h2>
     <div class="prog"><span id="progtxt">0 / 0</span><div class="track"><div id="progbar"></div></div></div>
@@ -337,7 +360,7 @@ footer{padding:36px 0 calc(30px + env(safe-area-inset-bottom));color:var(--faint
   <div class="steps" id="cards"></div>
 </section>
 
-<section class="sec">
+<section class="sec" data-tab="test">
   <div class="sechead"><h2>Testbild</h2></div>
   <div class="tbwrap" id="tbwrap"><canvas id="tb"></canvas></div>
   <div class="tbbar">
@@ -352,6 +375,12 @@ footer{padding:36px 0 calc(30px + env(safe-area-inset-bottom));color:var(--faint
   </div>
   <p class="muted" id="tbhint" style="margin-top:8px"></p>
 </section>
+<nav class="tabs" id="tabs" aria-label="Bereiche">
+  <button type="button" data-t="wand" aria-pressed="true"><span>▦</span>Wand</button>
+  <button type="button" data-t="steps" aria-pressed="false"><span>✓</span>Einrichten</button>
+  <button type="button" data-t="test" aria-pressed="false"><span>◩</span>Testbild</button>
+  <button type="button" data-t="set" aria-pressed="false"><span>⚙</span>Einstellungen</button>
+</nav>
 <footer>LED-Wand · Rechner für NovaStar-Controller</footer>
 </main>
 
@@ -436,7 +465,7 @@ function plan(p) {
   return { W, H, total, groups, mode, portsUsed, input, msgs, near, std: !!std, dev, maxN, pw: power(p) };
 }
 
-const PH = [ { n:'L1', f:'#8b5a2b', s:'#d9965a' }, { n:'L2', f:'#05060a', s:'#e8eaf0' }, { n:'L3', f:'#6b7280', s:'#b9c0cc' } ];
+const PH = [ { n:'L1', f:'#ff8a1f', s:'#ff8a1f' }, { n:'L2', f:'#22d3ee', s:'#22d3ee' }, { n:'L3', f:'#c26bff', s:'#c26bff' } ];
 const V = 230;
 function power(p) {
   const res = p.pres / 100, cA = p.conn === 'schuko' ? Math.min(16, p.chainA) : p.chainA;
@@ -493,7 +522,7 @@ function drawDia(p, P) {
   for (let r = 0; r < p.rows; r++) for (let c = 0; c < p.cols; c++) {
     const [pi, j] = of[r + ',' + c] || [-1, 0], st = pi < 0 ? { f: '#5d6476', s: '#5d6476' } : sty(P, pi);
     const x = X(c), y = Y(r), dim = selPort >= 0 && pi !== selPort ? ' dim' : '', sel = selMod && selMod[0] === r && selMod[1] === c ? ' sel' : '';
-    const fo = lay === 'pow' && st.f === '#05060a' ? '.9' : '.22';
+    const fo = lay === 'pow' ? '.34' : '.22';
     mods += `<g class="m${dim}${sel}" data-r="${r}" data-c="${c}" data-p="${pi}"><rect class="b" x="${x + gap}" y="${y + gap}" width="${cell - gap * 2}" height="${cell - gap * 2}" rx="${rad}" fill="${st.f}" fill-opacity="${fo}" stroke="${st.s}" stroke-opacity=".9" stroke-width="${sel ? 2.5 : 1.2}"/>`;
     if (cell >= 22 && pi >= 0) mods += `<text x="${x + cell / 2}" y="${y + cell / 2}" dy=".35em" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="${Math.min(16, cell / 2.8)}" font-weight="600" fill="#fff" pointer-events="none">${j + 1}</text>`;
     mods += '</g>';
@@ -506,13 +535,13 @@ function drawDia(p, P) {
     lines += `<g${dim} pointer-events="none"><polyline points="${pts}" fill="none" stroke="${st.s}" stroke-width="${sw * 2.2}" stroke-opacity=".16" stroke-linejoin="round" stroke-linecap="round"/>` +
       `<polyline class="${lay === 'pow' ? 'flowp' : 'flow'}" points="${pts}" fill="none" stroke="${st.s}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>` +
       `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="${lay === 'pow' ? st.f : st.s}" stroke="${lay === 'pow' ? st.s : '#0b0d12'}" stroke-width="${lay === 'pow' ? 1.5 : 2}"/>` +
-      (cell >= 30 ? `<text x="${cx}" y="${cy}" dy=".35em" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="${Math.min(lay === 'pow' ? 12 : 10, cell / 6)}" font-weight="700" fill="#fff">${lay === 'pow' ? '⚡' : i + 1}</text>` : '') + '</g>';
+      (cell >= 30 ? `<text x="${cx}" y="${cy}" dy=".35em" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="${Math.min(lay === 'pow' ? 12 : 10, cell / 6)}" font-weight="700" fill="${lay === 'pow' ? '#0b0d12' : '#fff'}">${lay === 'pow' ? '⚡' : i + 1}</text>` : '') + '</g>';
   });
   const lab = view === 'back' ? ['rechts (von vorne)', 'links (von vorne)'] : ['links', 'rechts'];
   const foot = `<text x="${x0}" y="${Hd - 6}" font-size="11" fill="#5d6476" font-family="Inter,sans-serif">${lab[0]}</text><text x="${x0 + gw}" y="${Hd - 6}" text-anchor="end" font-size="11" fill="#5d6476" font-family="Inter,sans-serif">${lab[1]}</text><text x="${x0 + gw / 2}" y="${Hd - 6}" text-anchor="middle" font-size="11" fill="#8d94a5" font-family="Inter,sans-serif">${view === 'back' ? 'Ansicht von hinten – so stehst du beim Verkabeln' : 'Ansicht von vorne (Publikum)'}</text>`;
   svg.innerHTML = mods + lines + foot;
   $('leg').innerHTML = lay === 'pow'
-    ? G.map((g, i) => `<button type="button" class="pc" data-port="${i}" aria-pressed="${selPort === i}"><i style="background:${PH[g.ph].f};box-shadow:inset 0 0 0 1.5px ${PH[g.ph].s}">${i + 1}</i><span class="pl">Kette ${i + 1}</span><small>${PH[g.ph].n} · ${g.n} Mod.<span class="pa"> · ${de(g.a, 1)} A</span></small></button>`).join('')
+    ? G.map((g, i) => `<button type="button" class="pc" data-port="${i}" aria-pressed="${selPort === i}"><i style="background:${PH[g.ph].f};color:#0b0d12">${i + 1}</i><span class="pl">Kette ${i + 1}</span><small>${PH[g.ph].n} · ${g.n} Mod.<span class="pa"> · ${de(g.a, 1)} A</span></small></button>`).join('')
     : G.map((g, i) => `<button type="button" class="pc" data-port="${i}" aria-pressed="${selPort === i}"><i style="background:${PAL[i % PAL.length]}">${i + 1}</i><span class="pl">Port ${i + 1}</span><small>${g.n} Mod. · ${Math.round(g.n * p.mw * p.mh / p.cap * 100)} %</small></button>`).join('');
   showInfo(p, P);
   document.querySelectorAll('#ptab tr[data-chain]').forEach(tr => tr.classList.toggle('on', lay === 'pow' && +tr.dataset.chain === selPort));
@@ -547,7 +576,7 @@ function renderPower(p, P) {
   ].map(([k, v, sub, extra = '']) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${sub}</div>${extra}</div>`).join('');
   const where = c => c.c0 != null ? `Reihe ${c.r0 + 1}, Spalte ${c.c0 + 1}–${c.c1 + 1}` : c.r0 === c.r1 ? `Reihe ${c.r0 + 1}` : `Reihe ${c.r0 + 1}–${c.r1 + 1}`;
   $('ptab').innerHTML = `<thead><tr><th>Kette</th><th>${p.conn === 'schuko' ? 'Steckdose' : 'Phase'}</th><th>Bereich</th><th>Module</th><th>Leistung</th><th>Strom</th></tr></thead><tbody>` +
-    w.chains.map((c, i) => `<tr data-chain="${i}"><td>${i + 1}</td><td>${p.conn === 'schuko' ? `Sicherung ${i + 1}` : `<span class="ph" style="background:${PH[c.ph].f};border-color:${PH[c.ph].s};color:#fff">${PH[c.ph].n}</span>`}</td><td>${where(c)}</td><td>${c.n}</td><td>${c.w.toLocaleString("de-DE")} W</td><td>${de(c.a, 1)} A</td></tr>`).join('') +
+    w.chains.map((c, i) => `<tr data-chain="${i}"><td>${i + 1}</td><td>${p.conn === 'schuko' ? `Sicherung ${i + 1}` : `<span class="ph" style="background:${PH[c.ph].f}22;border-color:${PH[c.ph].s};color:${PH[c.ph].s}">${PH[c.ph].n}</span>`}</td><td>${where(c)}</td><td>${c.n}</td><td>${c.w.toLocaleString("de-DE")} W</td><td>${de(c.a, 1)} A</td></tr>`).join('') +
     `</tbody><tfoot><tr><td colspan="3">Gesamt</td><td>${p.cols * p.rows}</td><td>${w.totalW.toLocaleString("de-DE")} W</td><td>${de(w.totalA, 1)} A</td></tr></tfoot>`;
   $('pmsgs').innerHTML = w.msgs.map(([k, t]) => `<div class="msg ${k}">${t}</div>`).join('');
 }
@@ -676,7 +705,9 @@ function render() {
   $('fmt').innerHTML = ratio(P.W, P.H);
   $('fmtsub').innerHTML = P.std ? '<span class="badge ok">16:9</span>' : P.near ? `<span class="badge mid">≈ 16:9</span> ${P.dev > 0 ? '+' : '−'}${de(Math.abs(P.dev) * 100, 1)} %` : '<span class="badge no">eigenes Format</span>';
   $('pts').textContent = P.portsUsed;
-  $('ptssub').textContent = `von ${p.ports} · max. ${P.maxN} Mod./Port`;
+  $('ptssub').textContent = `von ${p.ports} · max. ${P.maxN}/Port`;
+  $('pwr').textContent = `${de(P.pw.totalW / 1000, 2)} kW`;
+  $('pwrsub').textContent = `${de(P.pw.totalA, 1)} A · ${P.pw.rec}`;
   $('msgs').innerHTML = P.msgs.map(([k, t]) => `<div class="msg ${k}">${t}</div>`).join('');
   $('cust').setAttribute('aria-pressed', !$('custpanel').hidden);
   document.querySelectorAll('.chip[data-q]').forEach(b => { const [c, r] = b.dataset.q.split(','); b.setAttribute('aria-pressed', +c === p.cols && +r === p.rows && p.mw === 256 && p.mh === 256 && p.cw === 50 && p.ch === 50); });
@@ -769,7 +800,8 @@ function seg(id, attr, fn) {
 const setSeg = (id, attr, v) => $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset[attr] === String(v)));
 seg('wayseg', 'way', v => { $('way').value = v; render(); });
 seg('fpsseg', 'fps', v => { $('fps').value = v; render(); });
-seg('layseg', 'lay', v => { lay = v; selPort = -1; selMod = null; drawDia(last.p, last.P); });
+const layVis = () => { $('powpanel').hidden = lay !== 'pow'; $('msgs').hidden = lay === 'pow'; };
+seg('layseg', 'lay', v => { lay = v; layVis(); selPort = -1; selMod = null; drawDia(last.p, last.P); });
 seg('viewseg', 'view', v => { view = v; drawDia(last.p, last.P); });
 seg('tbseg', 'tb', v => { tbMode = v; drawTest(); });
 
@@ -781,7 +813,7 @@ $('dia').addEventListener('click', e => {
 });
 $('ptab').addEventListener('click', e => {
   const tr = e.target.closest('tr[data-chain]'); if (!tr) return;
-  if (lay !== 'pow') { lay = 'pow'; setSeg('layseg', 'lay', 'pow'); }
+  if (lay !== 'pow') { lay = 'pow'; setSeg('layseg', 'lay', 'pow'); layVis(); }
   const i = +tr.dataset.chain; selPort = selPort === i ? -1 : i; selMod = null; drawDia(last.p, last.P);
   $('dia').scrollIntoView({ behavior: 'smooth', block: 'center' });
 });
@@ -854,6 +886,11 @@ $('saved').addEventListener('click', e => {
 $('f').addEventListener('input', render);
 $('f').addEventListener('submit', e => e.preventDefault());
 let rw = 0; new ResizeObserver(en => { const w = Math.round(en[0].contentRect.width); if (w !== rw) { rw = w; last && drawDia(last.p, last.P); } }).observe($('dia'));
+const mq = matchMedia('(max-width:980px)');
+const setTab = t => { if (mq.matches) document.body.dataset.tab = t; else delete document.body.dataset.tab; setSeg('tabs', 't', t); if (mq.matches) scrollTo({ top: 0 }); if (t === 'test') drawTest(); if (t === 'wand' && last) drawDia(last.p, last.P); };
+let curTab = 'wand';
+seg('tabs', 't', t => { curTab = t; setTab(t); });
+mq.addEventListener('change', () => setTab(curTab)); setTab(curTab);
 listS(); custSync('mod'); render();
 document.fonts?.ready.then(() => last && drawTest());
 }
