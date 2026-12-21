@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LED-Wand</title>
+<meta name="claude:search" content="Rechner für LED-Wände mit NovaStar-Controller. Man gibt Anzahl und Pixel der Module ein und erhält Auflösung, Verkabelungsplan pro Port, EDID-Eingangseinstellungen, Windows-, OBS- und Ebenen-Einstellungen sowie ein passendes Testbild. Sachliche Oberfläche mit farbigem Verkabelungsdiagramm, ähnlich einem technischen Datenblatt.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LED-Wand">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e111a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+</head>
+<body>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaf0);--dim:light-dark(#5b6170,#9aa1b0);--line:light-dark(#e2e5ec,#262b36);--card:light-dark(#f6f7fa,#161a22);--red:#c1121f;--blue:light-dark(#0b4f8a,#5aa2e6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-weight:600;line-height:1.1;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+<style>
+header{padding:26px 0 8px}
+header h1{font-size:clamp(30px,5vw,44px)}
+header p{color:var(--dim);margin:8px 0 0;max-width:62ch}
+</style>
+<header class="wrap">
+  <h1>LED-Wand</h1>
+  <p>Module eingeben – du bekommst Auflösung, Verkabelung, Controller-, Windows- und OBS-Einstellungen für Wände, die nicht 16:9 sind.</p>
+</header>
+
+<style>
+.top{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:22px;align-items:start;padding:18px 0}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}.top .hero{order:-1}}
+form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+fieldset{border:0;padding:0;margin:0 0 14px}
+legend{font-weight:600;margin-bottom:6px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
+.pair span{color:var(--dim)}
+label.f{display:block;font-size:14px;color:var(--dim);margin:8px 0 4px}
+input,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px;min-height:44px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--red);border-color:var(--red);color:#fff}
+details summary{cursor:pointer;color:var(--dim);font-size:14px;padding:6px 0}
+.hero{display:flex;flex-direction:column;gap:12px}
+.big{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:baseline}
+.big b{font-size:clamp(34px,6vw,52px);line-height:1;font-weight:600}
+.big span{color:var(--dim)}
+#dia{width:100%;display:block;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.warn{border-left:4px solid var(--red);background:color-mix(in srgb,var(--red) 8%,transparent);padding:10px 12px;border-radius:6px;margin:0}
+.ok{border-left:4px solid var(--blue);background:color-mix(in srgb,var(--blue) 8%,transparent);padding:10px 12px;border-radius:6px;margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--dim)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+</style>
+<main class="wrap">
+<div class="top">
+  <form id="f" autocomplete="off">
+    <fieldset>
+      <legend>Module</legend>
+      <div class="pair"><input id="cols" type="number" inputmode="numeric" min="1" max="200" value="12" aria-label="Module nebeneinander"><span>×</span><input id="rows" type="number" inputmode="numeric" min="1" max="200" value="2" aria-label="Module übereinander"></div>
+      <label class="f">nebeneinander × übereinander</label>
+    </fieldset>
+    <fieldset>
+      <legend>Pixel pro Modul</legend>
+      <div class="pair"><input id="mw" type="number" inputmode="numeric" min="8" max="2048" value="256" aria-label="Pixel Breite pro Modul"><span>×</span><input id="mh" type="number" inputmode="numeric" min="8" max="2048" value="256" aria-label="Pixel Höhe pro Modul"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Modulgröße (cm)</legend>
+      <div class="pair"><input id="cw" type="number" inputmode="decimal" min="1" step="0.1" value="50" aria-label="Modulbreite in cm"><span>×</span><input id="ch" type="number" inputmode="decimal" min="1" step="0.1" value="50" aria-label="Modulhöhe in cm"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Controller</legend>
+      <select id="ctl" aria-label="Controller">
+        <option value="vx1000">NovaStar VX1000 Pro (10 Ports)</option>
+        <option value="custom">Anderer Controller</option>
+      </select>
+      <label class="f" for="fps">Bildrate</label>
+      <select id="fps"><option value="60">60 Hz</option><option value="50">50 Hz</option></select>
+      <details>
+        <summary>Erweitert</summary>
+        <label class="f" for="ports">Anzahl Netzwerk-Ports</label>
+        <input id="ports" type="number" inputmode="numeric" min="1" max="40" value="10">
+        <label class="f" for="load">Aufteilung auf die Ports</label>
+        <select id="load"><option value="100">Maximal (volle Port-Kapazität)</option><option value="65">Mit Reserve (max. 65 % je Port)</option></select>
+        <label class="f" for="cap">Pixel pro Port (max.)</label>
+        <input id="cap" type="number" inputmode="numeric" min="10000" step="1000" value="650000">
+        <label class="f" for="minh">Kleinste benutzerdefinierte Eingangshöhe</label>
+        <input id="minh" type="number" inputmode="numeric" min="1" value="600">
+      </details>
+    </fieldset>
+    <fieldset>
+      <legend>Aufbau speichern</legend>
+      <div class="pair" style="grid-template-columns:minmax(0,1fr) auto"><input id="sname" placeholder="z. B. Lichtmessball 6 m" aria-label="Name des Aufbaus"><button type="button" id="save">Speichern</button></div>
+      <div id="saved" class="legend" style="margin-top:8px"></div>
+    </fieldset>
+  </form>
+
+  <section class="hero" aria-live="polite">
+    <div class="big"><b id="res"></b><span id="sub"></span></div>
+    <svg id="dia" role="img" aria-label="Verkabelungsplan"></svg>
+    <div class="legend" id="leg"></div>
+    <div id="msgs" style="display:grid;gap:8px"></div>
+  </section>
+</div>
+</main>
+
+<style>
+.steps{padding:10px 0 40px}
+.steps h2{font-size:clamp(24px,3.4vw,32px);margin:28px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.card h3{font-size:20px;margin-bottom:10px;display:flex;gap:10px;align-items:baseline}
+.card h3 small{color:var(--red);font-size:15px;font-weight:600}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0}
+dt{color:var(--dim)}dd{margin:0;font-weight:600}
+ol{margin:0;padding-left:1.2em}ol li{margin:4px 0}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 0}
+#tb{width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#000;margin-top:10px}
+.note{font-size:14px;color:var(--dim)}
+</style>
+<section class="steps wrap">
+  <div class="bar"><h2 style="margin:0;flex:1">So stellst du alles ein</h2><button type="button" id="copy">Checkliste kopieren</button></div>
+  <div class="grid" id="cards" style="margin-top:14px"></div>
+
+  <h2>Testbild</h2>
+  <p class="note">Jedes Modul mit Nummer (zeilenweise von oben links), Port-Farbe, Diagonalen und 1-px-Rahmen. In OBS bei 0/0 einfügen.</p>
+  <canvas id="tb"></canvas>
+  <div class="bar"><button type="button" class="pri" id="dl">Testbild als JPEG speichern</button><span class="note" id="dlnote"></span></div>
+</section>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const PAL = ['#c1121f','#0b4f8a','#2a9d5c','#e08a00','#7b2cbf','#0f8b8d','#d6336c','#5c677d','#a0522d','#3a86ff','#8ab000','#ff6b35'];
+const CTL = { vx1000: { name:'VX1000 Pro', ports:10, cap:650000, maxW:10240, maxH:8192, total:6500000 } };
+const CAPS = [ { k:'SL', w:2048, h:2048 }, { k:'DL', w:4096, h:3840 }, { k:'4K', w:8192, h:8188 } ];
+const STD = [[1920,1080],[3840,2160],[1280,720],[4096,2160]];
+const fmt = n => n >= 100000 ? n.toLocaleString('de-DE') : String(n);
+let last = null;
+
+function read() {
+  const n = id => Math.max(0, parseFloat($(id).value) || 0);
+  return { cols: Math.round(n('cols')), rows: Math.round(n('rows')), mw: Math.round(n('mw')), mh: Math.round(n('mh')),
+    cw: n('cw'), ch: n('ch'), ctl: $('ctl').value, fps: +$('fps').value,
+    ports: Math.round(n('ports')) || 1, cap: Math.round(n('cap')) || 650000, load: +$('load').value || 100, minh: Math.round(n('minh')) || 0 };
+}
+
+function plan(p) {
+  const W = p.cols * p.mw, H = p.rows * p.mh, mpx = p.mw * p.mh, msgs = [];
+  const colPx = p.rows * mpx, rowPx = p.cols * mpx, cap = Math.floor(p.cap * p.load / 100);
+  let groups = [], mode = '';
+  // Oben links starten, nach rechts so viele Module wie ein Port schafft, dann nach unten weiter.
+  // Übrig bleibende Spalten rechts werden von oben nach unten verkabelt.
+  const maxN = Math.floor(cap / mpx);
+  if (maxN < 1) {
+    mode = 'none';
+    msgs.push(['warn', 'Schon ein einzelnes Modul hat mehr Pixel, als ein Port schafft.']);
+  } else if (p.cols <= maxN) {
+    mode = 'rows';
+    const per = Math.max(1, Math.floor(maxN / p.cols));
+    for (let r = 0; r < p.rows; r += per) {
+      const seq = []; for (let k = r; k < Math.min(p.rows, r + per); k++) { const cc = [...Array(p.cols).keys()]; ((k - r) % 2 ? cc.reverse() : cc).forEach(c => seq.push([k, c])); }
+      groups.push({ seq, n: seq.length });
+    }
+  } else {
+    mode = 'segments';
+    const w = maxN, nb = Math.floor(p.cols / w), rest = p.cols - nb * w;
+    for (let r = 0; r < p.rows; r++) for (let b = 0; b < nb; b++) {
+      const seq = []; for (let c = b * w; c < b * w + w; c++) seq.push([r, c]); groups.push({ seq, n: seq.length });
+    }
+    if (rest) {
+      const all = []; for (let j = 0; j < rest; j++) { const c = nb * w + j, rr = [...Array(p.rows).keys()]; (j % 2 ? rr.reverse() : rr).forEach(r => all.push([r, c])); }
+      const k = Math.floor(maxN / p.rows);
+      if (k >= 1) {
+        for (let j = 0; j < rest; j += k) { const seq = []; for (let jj = j; jj < Math.min(rest, j + k); jj++) { const c = nb * w + jj, rr = [...Array(p.rows).keys()]; ((jj - j) % 2 ? rr.reverse() : rr).forEach(r => seq.push([r, c])); } groups.push({ seq, n: seq.length, down: true }); }
+      } else {
+        for (let i = 0; i < all.length; i += maxN) { const seq = all.slice(i, i + maxN); groups.push({ seq, n: seq.length, down: true }); }
+      }
+    }
+  }
+  const portsUsed = groups.length, total = W * H;
+  if (portsUsed > p.ports) msgs.push(['warn', `Es werden ${portsUsed} Ports gebraucht, der Controller hat ${p.ports}.`]);
+  const c = CTL[p.ctl];
+  if (c) {
+    if (total > c.total) msgs.push(['warn', `${fmt(total)} Pixel sind mehr als die ${fmt(c.total)} Pixel, die der ${c.name} laden kann.`]);
+    if (W > c.maxW || H > c.maxH) msgs.push(['warn', `Größer als die maximale Ausgabe des ${c.name} (${fmt(c.maxW)} × ${fmt(c.maxH)}).`]);
+  }
+  // Eingang
+  const std = STD.find(([w, h]) => w === W && h === H);
+  const inH = std ? H : Math.max(H, p.minh), inW = W;
+  const capSel = CAPS.find(k => inW <= k.w && inH <= k.h);
+  let input;
+  if (std) input = { custom:false, w:W, h:H, cap: W > 1920 ? 'DL / 4K' : 'SL', crop:false };
+  else if (capSel) input = { custom:true, w:inW, h:inH, cap:capSel.k, crop: inH > H };
+  else { input = { custom:false, w:3840, h:2160, cap:'4K', crop:true, tooWide:true };
+    msgs.push(['warn', `Breiter als ${fmt(8192)} px geht nicht als benutzerdefinierter Eingang. Dann Standard 3840 × 2160 nutzen und Inhalte in Streifen auf mehrere Ebenen verteilen.`]); }
+  if (!msgs.length) msgs.push(['ok', std ? 'Standardformat – keine benutzerdefinierte Auflösung nötig.' : `Kein 16:9 – benutzerdefinierter Eingang ${fmt(inW)} × ${fmt(inH)} @ ${p.fps} Hz.`]);
+  return { W, H, total, groups, mode, portsUsed, input, msgs };
+}
+
+function ratio(w, h) { const r = w / h; return r >= 1 ? `${(Math.round(r * 100) / 100).toLocaleString('de-DE')}:1` : `1:${(Math.round(h / w * 100) / 100).toLocaleString('de-DE')}`; }
+
+function drawDia(p, P) {
+  const svg = $("dia"), Wd = svg.clientWidth || 700, pad = 30;
+  const cell = Math.max(4, Math.min(90, (Wd - pad * 2) / p.cols, 260 / p.rows));
+  const gw = cell * p.cols, gh = cell * p.rows, x0 = (Wd - gw) / 2, y0 = 14, Hd = y0 + gh + 14;
+  svg.setAttribute('viewBox', `0 0 ${Wd} ${Hd}`); svg.style.height = Hd + 'px';
+  const portOf = {}; P.groups.forEach((g, i) => g.seq.forEach(([r, c], j) => portOf[r + ',' + c] = [i, j]));
+  let s = '', nums = '';
+  for (let r = 0; r < p.rows; r++) for (let c = 0; c < p.cols; c++) {
+    const [pi, j] = portOf[r + ',' + c] || [-1, 0], col = pi < 0 ? '#888' : PAL[pi % PAL.length];
+    s += `<rect x="${x0 + c * cell + 1}" y="${y0 + r * cell + 1}" width="${cell - 2}" height="${cell - 2}" rx="${Math.min(6, cell / 6)}" fill="${col}" fill-opacity=".18" stroke="${col}" stroke-width="1.5"/>`;
+    if (cell >= 26 && pi >= 0) nums += `<rect x="${x0 + c * cell + cell / 2 - cell / 5}" y="${y0 + r * cell + cell / 2 - cell / 5}" width="${cell / 2.5}" height="${cell / 2.5}" rx="4" fill="var(--card)"/><text x="${x0 + c * cell + cell / 2}" y="${y0 + r * cell + cell / 2 + 5}" text-anchor="middle" font-size="${Math.min(18, cell / 2.6)}" font-weight="600" fill="${col}">${j + 1}</text>`;
+  }
+  P.groups.forEach((g, i) => {
+    const col = PAL[i % PAL.length], pts = g.seq.map(([r, c]) => `${x0 + c * cell + cell / 2},${y0 + r * cell + cell / 2}`).join(' ');
+    s += `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="${Math.max(1.5, cell / 22)}" stroke-opacity=".75" stroke-linejoin="round"/>`;
+    const [r0, c0] = g.seq[0], cx = x0 + c0 * cell + cell / 2, cy = y0 + r0 * cell + cell / 2;
+    s += `<circle cx="${cx}" cy="${cy}" r="${Math.max(3, cell / 9)}" fill="${col}"/>`;
+    if (cell >= 40) nums += `<text x="${x0 + c0 * cell + 4}" y="${y0 + r0 * cell + 14}" font-size="12" font-weight="600" fill="${col}">P${i + 1}</text>`;
+  });
+  svg.innerHTML = s + nums;
+  $('leg').innerHTML = P.groups.map((g, i) => `<span><i style="background:${PAL[i % PAL.length]}"></i>Port ${i + 1}: ${g.n} Module · ${fmt(g.n * p.mw * p.mh)} px</span>`).join('') +
+    (P.groups.length ? '<span>● Kabelstart · Zahl = Reihenfolge am Kabel</span>' : '');
+}
+
+function card(n, t, body) { return `<article class="card"><h3><small>${n}</small>${t}</h3>${body}</article>`; }
+const dl = rows => `<dl>${rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
+
+function render() {
+  const p = read();
+  if (!(p.cols && p.rows && p.mw && p.mh)) return;
+  const P = plan(p); last = { p, P };
+  const sizeW = p.cols * p.cw / 100, sizeH = p.rows * p.ch / 100;
+  $('res').textContent = `${fmt(P.W)} × ${fmt(P.H)}`;
+  $('sub').textContent = `${ratio(P.W, P.H)} · ${fmt(P.total)} Pixel · ${sizeW.toLocaleString('de-DE')} × ${sizeH.toLocaleString('de-DE')} m · ${P.portsUsed} Port${P.portsUsed === 1 ? '' : 's'}`;
+  $('msgs').innerHTML = P.msgs.map(([k, t]) => `<p class="${k}">${t}</p>`).join('');
+  drawDia(p, P);
+  const I = P.input, pitch = p.cw * 10 / p.mw;
+  const first = P.groups[0]?.n || 0;
+  const maxN = Math.floor(Math.floor(p.cap * p.load / 100) / (p.mw * p.mh));
+  const steps = a => `<ol>${a.map(x => `<li>${x}</li>`).join('')}</ol>`;
+  const path = (...a) => `<b>${a.join(' → ')}</b>`;
+  const portList = P.groups.map((g, i) => `Port ${i + 1}: ${g.n} Module`).join(', ');
+  const cards = [
+    card('1', 'Die Wand', dl([['Auflösung', `${fmt(P.W)} × ${fmt(P.H)} px`], ['Seitenverhältnis', ratio(P.W, P.H)], ['Module', `${p.cols} × ${p.rows} = ${p.cols * p.rows}`], ['Größe', `${sizeW.toLocaleString('de-DE')} × ${sizeH.toLocaleString('de-DE')} m`], ['Pixelabstand', `ca. ${pitch.toLocaleString('de-DE', { maximumFractionDigits: 2 })} mm`], ['Pixel gesamt', fmt(P.total)]])),
+    card('2', 'Verkabelung', P.mode === 'none' ? '<p class="warn">Diese Wand lässt sich nicht automatisch aufteilen.</p>' :
+      dl([['Ports belegt', `${P.portsUsed} (Port 1–${P.portsUsed})`], ['Max. Module je Port', maxN], ['Aufteilung', portList], ['Start', 'Port 1 oben links, nach rechts']]) +
+      '<p class="note">Netzwerkkabel genau wie im Plan oben stecken: Port 1 des Controllers an das Startmodul von P1 (Punkt im Plan), dann von Modul zu Modul in Zahlenreihenfolge – genauso für die weiteren Ports.</p>'),
+    card('3', 'Bedienung am Controller', steps([
+      'Auf dem Startbildschirm den <b>Drehknopf drücken</b> → Hauptmenü öffnet sich.',
+      '<b>Drehen</b> = Menüpunkt wählen bzw. Wert ändern, <b>Drücken</b> = öffnen bzw. bestätigen.',
+      '<b>ESC</b>-Taste = eine Ebene zurück.',
+      'Menünamen stehen hier wie im englischen Handbuch, in Klammern die deutsche Bedeutung. Auf deutscher Oberfläche heißen sie sinngemäß gleich.',
+      `Am PC geht vieles bequemer im Browser: Adresse des Controllers eingeben (z. B. <code>http://192.168.0.10</code>) – das ist die Weboberfläche „Unico“.`])),
+    card('4', 'Bildschirm einrichten', P.mode === 'rows' ? steps([
+      `Hauptmenü → ${path('Screen Configuration', 'Quick Configuration')} (Bildschirmkonfiguration → Schnellkonfiguration)`,
+      `<b>Cabinet Row Qty</b> (Anzahl Reihen) = <b>${p.rows}</b>`,
+      `<b>Cabinet Column Qty</b> (Anzahl Spalten) = <b>${p.cols}</b>`,
+      `<b>Port 1 Cabinet Qty</b> (Module an Port 1) = <b>${P.groups[0].n}</b>`,
+      '<b>Data Flow (Front View)</b> (Datenfluss, Ansicht von vorne) öffnen und durchdrehen, bis das Muster „oben links → rechts → Reihe runter → zurück“ passt. Die Wand zeigt das Ergebnis sofort.',
+      'Wenn das Bild ohne Überlappung oder Wiederholung erscheint: <b>Knopf drücken = speichern</b>.']) :
+      `<p class="note">Diese Aufteilung kann die Schnellkonfiguration am Gerät nicht. Deshalb über die Weboberfläche:</p>` + steps([
+      'PC per Netzwerkkabel mit dem Steuer-Netzwerkanschluss des Controllers verbinden, PC-IP z. B. <code>192.168.0.20</code>, Maske <code>255.255.255.0</code>.',
+      'Im Browser <code>http://192.168.0.10</code> öffnen und den Controller in der Geräteliste wählen.',
+      `Reiter ${path('Screen')} (Bildschirm) öffnen.`,
+      'Unten <b>Ethernet-Port 1</b> wählen, dann im Arbeitsbereich die Module in der Reihenfolge des Plans anklicken bzw. mit gedrückter Maus ziehen.',
+      ...P.groups.slice(1).map((g, i) => `<b>Port ${i + 2}</b> wählen und seine ${g.n} Module in Plan-Reihenfolge anklicken.`),
+      'Der Balken unter jedem Port zeigt dessen Auslastung – er darf nicht über 100 % gehen.',
+      `Bildschirmauflösung prüfen: <b>${fmt(P.W)} × ${fmt(P.H)}</b>. Auf dem Startbildschirm des Controllers steht dann „Bildschirm ${P.W}×${P.H}@${p.fps}“.`])),
+    card('5', 'Eingang einstellen', steps([
+      `Hauptmenü → Eingangseinstellungen (Input Settings) → ${path('Input Source')} = <b>HDMI 1</b> (der HDMI-2.0-Eingang)`,
+      `${path('Capacity')} (Anschlusskapazität) = <b>${I.cap}</b>${I.cap === 'DL' ? ' – SL schafft nur 2048 px Breite' : ''}`,
+      I.custom ? `Auflösung bzw. EDID → <b>Custom</b> (Benutzerdefiniert): <b>Width ${I.w}</b>, <b>Height ${I.h}</b>, <b>Frame Rate ${p.fps} Hz</b> → <b>Apply</b> (Anwenden)` : `Auflösung bzw. EDID → <b>Standard</b>: ${I.w} × ${I.h}, ${p.fps} Hz → <b>Apply</b>`,
+      'HDMI-Kabel am Laptop <b>abziehen und wieder einstecken</b>, damit Windows die neue Auflösung liest.',
+      `Kontrolle auf dem Startbildschirm: „Ebene1 HDMI 1 <b>${I.w}×${I.h}@${p.fps}</b>“`]) +
+      (I.custom && I.h > P.H ? `<p class="note">Die Höhe ist auf ${I.h} angehoben, weil der Controller kleinere benutzerdefinierte Höhen nicht annimmt. Die unteren ${I.h - P.H} Zeilen werden nicht angezeigt.</p>` : '')),
+    card('6', 'Windows', steps(['Einstellungen → System → Anzeige → <b>Erkennen</b>', 'Mehrere Bildschirme: <b>Diese Anzeigen erweitern</b>', `LED-Bildschirm anklicken → Auflösung <b>${I.w} × ${I.h}</b>`, 'Skalierung <b>100 %</b>', `Erweiterte Anzeige → Bildwiederholrate <b>${p.fps} Hz</b> (nicht ${p.fps === 60 ? '59,94' : '49,95'})`])),
+    card('7', 'Ebene 1 einstellen', steps([
+      `Hauptmenü → ${path('Layer Settings', 'Layer Settings')} (Ebeneneinstellungen)`,
+      '<b>Layer No.</b> (Ebene) = <b>1</b>, <b>Layer Status</b> = <b>Ein</b>',
+      '<b>Input Source</b> (Eingang) = <b>HDMI 1</b>',
+      `<b>Scaling Mode</b> (Skalierung) = <b>Pixel to Pixel</b> (1:1) – oder <b>Custom</b> mit <b>H Width ${I.w}</b>, <b>V Height ${I.h}</b>`,
+      '<b>Initial X</b> = <b>0</b>, <b>Initial Y</b> = <b>0</b>']) +
+      (I.crop ? `<p class="note">Die Ebene ist ${I.h - P.H} Zeilen höher als die Wand – was unten übersteht, wird nicht angezeigt. Alternativ unter Input Source → <b>Input Crop</b> (Zuschnitt): Status Ein, H Width ${P.W}, V Height ${P.H}, Initial X 0, Initial Y 0, und die Ebene auf ${P.W} × ${P.H}.</p>` : '')),
+    card('8', 'Synchronisation', steps([
+      `Hauptmenü → ${path('Advanced Settings', 'Synchronization')} (Erweitert → Synchronisation)`,
+      '<b>Sync To</b> = <b>HDMI 1</b>: Die Wand läuft im Takt des Laptops – am ruhigsten bei Laufschriften.',
+      `Alternativ <b>Internal</b> (Intern) mit <b>${p.fps} Hz</b> – dann muss der Laptop genau ${p.fps},000 Hz liefern.`])),
+    card('9', 'Prüfen & Helligkeit', steps([
+      `Hauptmenü → ${path('Display Control', 'Test Pattern')} (Testbild) → <b>Grid</b> (Gitter): prüft, ob alle Module leuchten und das Raster durchgehend ist. Danach wieder ausschalten.`,
+      'Testbild unten in OBS bei 0 / 0 einfügen: Rahmen an allen vier Kanten sichtbar, Nummern 1 … in der richtigen Reihenfolge?',
+      `Hauptmenü → ${path('Screen Brightness')} (Helligkeit): Knopf drehen, Wand beobachten, Knopf drücken = übernehmen. Innen meist 20–40 % ausreichend.`])),
+    card('10', 'OBS', steps([`Einstellungen → Video: Basis- und Ausgabe-Auflösung <b>${I.w} × ${I.h}</b>, <b>${p.fps} FPS</b>`, `Inhalte <b>${P.W} × ${P.H}</b> bei <b>0 / 0</b>${I.crop && !I.tooWide ? ', Rest bleibt schwarz' : ''}`, 'Rechtsklick in die Vorschau → <b>Vollbild-Projektor</b> → LED-Bildschirm', `Browserquellen: „Benutzerdefinierte Bildrate“ <b>${p.fps}</b>`])),
+    card('11', 'Preset speichern', steps([
+      'Vorne die Taste <b>PRESET</b> drücken (oder Hauptmenü → Preset Settings).',
+      'Freien Preset-Platz wählen, Knopf drücken → <b>Save</b> (Speichern).',
+      'Später laden: PRESET → Preset wählen → <b>Load</b> – oder direkt die Zifferntaste des Presets drücken.',
+      'Für Testaufbauten einen anderen Platz nehmen, damit die echte Wand nicht überschrieben wird.'])),
+  ];
+  $('cards').innerHTML = cards.join('');
+  drawTest(p, P);
+}
+
+function drawTest(p, P) {
+  const cv = $('tb'), W = P.W, H = P.H, sc = Math.min(1, 1600 / W);
+  cv.width = Math.round(W * sc); cv.height = Math.round(H * sc);
+  paint(cv.getContext('2d'), p, P, sc);
+}
+function paint(g, p, P, sc) {
+  const W = P.W * sc, H = P.H * sc, mw = p.mw * sc, mh = p.mh * sc;
+  const portOf = {}; P.groups.forEach((gr, i) => gr.seq.forEach(([r, c]) => portOf[r + ',' + c] = i));
+  g.fillStyle = '#111'; g.fillRect(0, 0, W, H);
+  for (let r = 0; r < p.rows; r++) for (let c = 0; c < p.cols; c++) {
+    const x = c * mw, y = r * mh, i = portOf[r + ',' + c] ?? 0;
+    g.fillStyle = PAL[i % PAL.length]; g.globalAlpha = .55; g.fillRect(x, y, mw, mh); g.globalAlpha = 1;
+    g.strokeStyle = '#fff'; g.lineWidth = Math.max(1, sc); g.strokeRect(x + .5, y + .5, mw - 1, mh - 1);
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + mw, y + mh); g.moveTo(x + mw, y); g.lineTo(x, y + mh); g.globalAlpha = .35; g.stroke(); g.globalAlpha = 1;
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = `600 ${Math.max(8, Math.min(mw, mh) * .28)}px Literata, Georgia, serif`; g.fillText(r * p.cols + c + 1, x + mw / 2, y + mh / 2 - mh * .06);
+    g.font = `${Math.max(6, Math.min(mw, mh) * .1)}px Literata, Georgia, serif`; g.fillText(`Port ${i + 1}`, x + mw / 2, y + mh * .78);
+  }
+  g.strokeStyle = '#fff'; g.lineWidth = 1; g.strokeRect(.5, .5, W - 1, H - 1);
+  g.font = `600 ${Math.max(10, H * .12)}px Literata, Georgia, serif`; g.lineWidth = Math.max(2, H * .012); g.strokeStyle = '#000';
+  const t = `${fmt(P.W)} × ${fmt(P.H)}`; g.strokeText(t, W / 2, H / 2); g.fillStyle = '#fff'; g.fillText(t, W / 2, H / 2);
+}
+
+$('dl').addEventListener('click', () => {
+  if (!last) return;
+  const { p, P } = last, cv = document.createElement('canvas'); cv.width = P.W; cv.height = P.H;
+  paint(cv.getContext('2d'), p, P, 1);
+  cv.toBlob(async b => {
+    const name = `Testbild ${P.W}x${P.H}.jpg`;
+    try {
+      const d = window.claude?.use ? await window.claude.use('downloads') : null;
+      if (d) { await d.save({ filename: name, data: b }); $('dlnote').textContent = 'Gespeichert.'; return; }
+    } catch (e) { $('dlnote').textContent = 'Speichern abgebrochen.'; return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+  }, 'image/jpeg', .95);
+});
+
+$('copy').addEventListener('click', async () => {
+  const txt = [...document.querySelectorAll('#cards .card')].map(c => c.innerText.trim()).join('\n\n');
+  const head = `LED-Wand ${$('res').textContent} (${$('sub').textContent})\n\n`;
+  try { await navigator.clipboard.writeText(head + txt); $('copy').textContent = 'Kopiert ✓'; } catch { $('copy').textContent = 'Kopieren nicht erlaubt'; }
+  setTimeout(() => $('copy').textContent = 'Checkliste kopieren', 1800);
+});
+
+$('ctl').addEventListener('change', () => { const c = CTL[$('ctl').value]; if (c) { $('ports').value = c.ports; $('cap').value = c.cap; } render(); });
+
+// gespeicherte Aufbauten
+const KEY = 'ledwand.setups', FIELDS = ['cols','rows','mw','mh','cw','ch','ctl','fps','ports','load','cap','minh'];
+const loadS = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
+const storeS = a => { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch {} };
+function listS() {
+  const a = loadS();
+  $('saved').innerHTML = a.length ? a.map((s, i) => `<span><button type="button" data-l="${i}">${s.name.replace(/[&<>"']/g, '')}</button> <button type="button" data-d="${i}" aria-label="Löschen">×</button></span>`).join('') : '<span>Noch nichts gespeichert.</span>';
+}
+$('save').addEventListener('click', () => {
+  const name = $('sname').value.trim() || `${$('cols').value}×${$('rows').value} Module`;
+  const a = loadS().filter(s => s.name !== name); a.unshift({ name, v: Object.fromEntries(FIELDS.map(k => [k, $(k).value])) }); storeS(a); $('sname').value = ''; listS();
+});
+$('saved').addEventListener('click', e => {
+  const l = e.target.dataset.l, d = e.target.dataset.d, a = loadS();
+  if (l != null) { FIELDS.forEach(k => { if (a[l].v[k] != null) $(k).value = a[l].v[k]; }); render(); }
+  if (d != null) { a.splice(d, 1); storeS(a); listS(); }
+});
+
+$('f').addEventListener('input', render);
+$('f').addEventListener('submit', e => e.preventDefault());
+const ro = new ResizeObserver(() => last && drawDia(last.p, last.P)); ro.observe($('dia'));
+listS(); render();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+</body>
+</html>
