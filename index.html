@@ -251,12 +251,13 @@ footer{padding:36px 0 calc(30px + env(safe-area-inset-bottom));color:var(--faint
     <form id="f" autocomplete="off">
       <div class="ptitle">Aufbau</div>
       <fieldset class="grp">
-        <legend>Pixel pro Modul</legend>
-        <div class="pair"><input id="mw" type="number" inputmode="numeric" min="8" max="2048" value="256" aria-label="Pixel Breite pro Modul"><i>×</i><input id="mh" type="number" inputmode="numeric" min="8" max="2048" value="256" aria-label="Pixel Höhe pro Modul"></div>
+        <legend>Modulgröße in cm (Breite × Höhe)</legend>
+        <div class="pair"><input id="cw" type="number" inputmode="decimal" min="1" step="0.1" value="50" aria-label="Modulbreite in cm"><i>×</i><input id="ch" type="number" inputmode="decimal" min="1" step="0.1" value="50" aria-label="Modulhöhe in cm"></div>
       </fieldset>
       <fieldset class="grp">
-        <legend>Modulgröße in cm</legend>
-        <div class="pair"><input id="cw" type="number" inputmode="decimal" min="1" step="0.1" value="50" aria-label="Modulbreite in cm"><i>×</i><input id="ch" type="number" inputmode="decimal" min="1" step="0.1" value="50" aria-label="Modulhöhe in cm"></div>
+        <legend>Auflösung pro Modul (px)</legend>
+        <div class="pair"><input id="mw" type="number" inputmode="numeric" min="8" max="4096" value="256" aria-label="Pixel Breite pro Modul"><i>×</i><input id="mh" type="number" inputmode="numeric" min="8" max="4096" value="256" aria-label="Pixel Höhe pro Modul"></div>
+        <p class="muted" id="pxhint" style="margin:7px 0 0"></p>
       </fieldset>
       <fieldset class="grp" id="wayset" hidden>
         <legend>Annähernd 16:9 – Weg</legend>
@@ -293,8 +294,9 @@ footer{padding:36px 0 calc(30px + env(safe-area-inset-bottom));color:var(--faint
       </fieldset>
       <fieldset class="grp">
         <legend>Strom</legend>
-        <label class="lbl" for="wpm" style="margin-top:0">Max. Leistung pro Modul (W, bei 100 % Weiß)</label>
-        <input id="wpm" type="number" inputmode="numeric" min="1" value="121">
+        <label class="lbl" for="wpm" style="margin-top:0">Max. Leistung je 256 × 256 px (W, 100 % Weiß)</label>
+        <input id="wpm" type="number" inputmode="decimal" min="1" value="121">
+        <p class="muted" id="wpmhint" style="margin:7px 0 0"></p>
         <label class="lbl" for="conn">Anschluss</label>
         <select id="conn">
           <option value="schuko">Schuko 16 A (je Kette eine Sicherung)</option>
@@ -399,7 +401,7 @@ function read() {
   const n = id => Math.max(0, parseFloat($(id).value) || 0);
   return { cols: Math.round(n('cols')), rows: Math.round(n('rows')), mw: Math.round(n('mw')), mh: Math.round(n('mh')),
     cw: n('cw'), ch: n('ch'), ctl: $('ctl').value, fps: +$('fps').value,
-    wpm: n('wpm') || 121, conn: $('conn').value, chainA: n('chainA') || 16, pres: +$('pres').value || 80,
+    wbase: n('wpm') || 121, wpm: Math.round((n('wpm') || 121) * Math.round(n('mw')) * Math.round(n('mh')) / 65536 * 10) / 10, conn: $('conn').value, chainA: n('chainA') || 16, pres: +$('pres').value || 80,
     ports: Math.round(n('ports')) || 1, cap: Math.round(n('cap')) || 650000, load: +$('load').value || 100, minh: Math.round(n('minh')) || 0, way: $('way').value };
 }
 
@@ -499,7 +501,7 @@ function power(p) {
     msgs.push(ok ? ['ok', `<span><b>CEE ${p.conn} A reicht.</b> Stärkste Phase ${de(maxPhA, 1)} A von ${de(lim, 1)} A erlaubt.${fit && fit < +p.conn ? ` Schon <b>CEE ${fit} A</b> würde reichen.` : ''}</span>`]
       : ['warn', `<span><b>CEE ${p.conn} A reicht nicht:</b> stärkste Phase ${de(maxPhA, 1)} A, erlaubt ${de(lim, 1)} A. Nimm <b>CEE ${fit || 125} A</b>.</span>`]);
   }
-  msgs.push(['ok', `<span>Max. <b>${maxPer} Module</b> pro powerCON-Kette (${de(cA, 1)} A × ${p.pres} % bei ${p.wpm} W). Die Werte gelten bei 100 % Weiß – im Betrieb ist es meist deutlich weniger.</span>`]);
+  msgs.push(['ok', `<span>Max. <b>${maxPer} Module</b> pro powerCON-Kette (${de(cA, 1)} A × ${p.pres} % bei ${de(p.wpm, 1)} W pro Modul). Die Werte gelten bei 100 % Weiß – im Betrieb ist es meist deutlich weniger.</span>`]);
   if (chains.length > 1) msgs.push(['ok', '<span>Ketten <b>nacheinander</b> einschalten, nicht alle auf einmal – die Netzteile ziehen beim Einschalten kurz mehr Strom.</span>']);
   return { chains, maxPer, totalW, totalA: totalW / V, load, phA, maxPhA, ok, rec, msgs };
 }
@@ -512,10 +514,11 @@ const sty = (P, i) => lay === 'pow' ? { f: PH[P.pw.chains[i].ph].f, s: PH[P.pw.c
 const grpList = P => lay === 'pow' ? P.pw.chains : P.groups;
 function drawDia(p, P) {
   const svg = $('dia'), Wd = Math.max(320, svg.clientWidth || 800), pad = 8, G = grpList(P);
-  const cell = Math.max(6, Math.min(96, (Wd - pad * 2) / p.cols, 420 / p.rows));
-  const gw = cell * p.cols, gh = cell * p.rows, x0 = (Wd - gw) / 2, y0 = 10, Hd = y0 + gh + 26;
+  const mcw = p.cw || 50, mch = p.ch || 50, u = Math.max(6 / Math.min(mcw, mch), Math.min(96 / Math.max(mcw, mch), (Wd - pad * 2) / (p.cols * mcw), 420 / (p.rows * mch)));
+  const cw = u * mcw, chh = u * mch, cell = Math.min(cw, chh);
+  const gw = cw * p.cols, gh = chh * p.rows, x0 = (Wd - gw) / 2, y0 = 10, Hd = y0 + gh + 26;
   svg.setAttribute('viewBox', `0 0 ${Wd} ${Hd}`); svg.style.height = Hd + 'px';
-  const X = c => x0 + (view === 'back' ? p.cols - 1 - c : c) * cell, Y = r => y0 + r * cell;
+  const X = c => x0 + (view === 'back' ? p.cols - 1 - c : c) * cw, Y = r => y0 + r * chh;
   const of = {}; G.forEach((g, i) => g.seq.forEach(([r, c], j) => of[r + ',' + c] = [i, j]));
   const gap = Math.max(1.5, cell * .05), rad = Math.min(8, cell / 6);
   let mods = '', lines = '';
@@ -523,14 +526,14 @@ function drawDia(p, P) {
     const [pi, j] = of[r + ',' + c] || [-1, 0], st = pi < 0 ? { f: '#5d6476', s: '#5d6476' } : sty(P, pi);
     const x = X(c), y = Y(r), dim = selPort >= 0 && pi !== selPort ? ' dim' : '', sel = selMod && selMod[0] === r && selMod[1] === c ? ' sel' : '';
     const fo = lay === 'pow' ? '.34' : '.22';
-    mods += `<g class="m${dim}${sel}" data-r="${r}" data-c="${c}" data-p="${pi}"><rect class="b" x="${x + gap}" y="${y + gap}" width="${cell - gap * 2}" height="${cell - gap * 2}" rx="${rad}" fill="${st.f}" fill-opacity="${fo}" stroke="${st.s}" stroke-opacity=".9" stroke-width="${sel ? 2.5 : 1.2}"/>`;
-    if (cell >= 22 && pi >= 0) mods += `<text x="${x + cell / 2}" y="${y + cell / 2}" dy=".35em" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="${Math.min(16, cell / 2.8)}" font-weight="600" fill="#fff" pointer-events="none">${j + 1}</text>`;
+    mods += `<g class="m${dim}${sel}" data-r="${r}" data-c="${c}" data-p="${pi}"><rect class="b" x="${x + gap}" y="${y + gap}" width="${cw - gap * 2}" height="${chh - gap * 2}" rx="${rad}" fill="${st.f}" fill-opacity="${fo}" stroke="${st.s}" stroke-opacity=".9" stroke-width="${sel ? 2.5 : 1.2}"/>`;
+    if (cell >= 22 && pi >= 0) mods += `<text x="${x + cw / 2}" y="${y + chh / 2}" dy=".35em" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="${Math.min(16, cell / 2.8)}" font-weight="600" fill="#fff" pointer-events="none">${j + 1}</text>`;
     mods += '</g>';
   }
   G.forEach((g, i) => {
     const st = sty(P, i), dim = selPort >= 0 && i !== selPort ? ' class="dim"' : '';
-    const pts = g.seq.map(([r, c]) => `${X(c) + cell / 2},${Y(r) + cell / 2}`).join(' ');
-    const [r0, c0] = g.seq[0], cx = X(c0) + cell / 2, cy = Y(r0) + cell / 2, sw = Math.max(1.6, cell / 24);
+    const pts = g.seq.map(([r, c]) => `${X(c) + cw / 2},${Y(r) + chh / 2}`).join(' ');
+    const [r0, c0] = g.seq[0], cx = X(c0) + cw / 2, cy = Y(r0) + chh / 2, sw = Math.max(1.6, cell / 24);
     const rr = Math.max(4, cell / (lay === 'pow' ? 5.5 : 7));
     lines += `<g${dim} pointer-events="none"><polyline points="${pts}" fill="none" stroke="${st.s}" stroke-width="${sw * 2.2}" stroke-opacity=".16" stroke-linejoin="round" stroke-linecap="round"/>` +
       `<polyline class="${lay === 'pow' ? 'flowp' : 'flow'}" points="${pts}" fill="none" stroke="${st.s}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>` +
@@ -554,18 +557,18 @@ function showInfo(p, P) {
     G.forEach((g, i) => g.seq.forEach(([rr, cc], k) => { if (rr === r && cc === c) { pi = i; j = k; } }));
     const col = pi >= 0 ? sty(P, pi).s : '#fff';
     el.innerHTML = `<span>Reihe <b>${r + 1}</b> · Spalte <b>${c + 1}</b></span>` + (pi >= 0 ? `<span>${name} <b style="color:${col}">${pi + 1}</b>${lay === 'pow' ? ` · <b>${PH[G[pi].ph].n}</b>` : ''} · Nr. <b>${j + 1}</b> von ${G[pi].n}</span>` : '') +
-      (lay === 'pow' ? `<span>max. <b>${p.wpm} W</b> · ${de(p.wpm / V, 2)} A</span>` : `<span>Pixel x <b>${c * p.mw}–${(c + 1) * p.mw - 1}</b> · y <b>${r * p.mh}–${(r + 1) * p.mh - 1}</b></span>`);
+      (lay === 'pow' ? `<span>max. <b>${de(p.wpm, 1)} W</b> · ${de(p.wpm / V, 2)} A</span>` : `<span>Pixel x <b>${c * p.mw}–${(c + 1) * p.mw - 1}</b> · y <b>${r * p.mh}–${(r + 1) * p.mh - 1}</b></span>`);
   } else if (selPort >= 0 && G[selPort]) {
     const g = G[selPort], [r0, c0] = g.seq[0], [r1, c1] = g.seq[g.seq.length - 1], col = sty(P, selPort).s;
     el.innerHTML = lay === 'pow'
-      ? `<span>Kette <b style="color:${col}">${selPort + 1}</b> · ${PH[g.ph].n}: ${g.n} Module · ${g.w.toLocaleString("de-DE")} W · ${de(g.a, 1)} A</span><span>Start Reihe ${r0 + 1}/Spalte ${c0 + 1} → Ende Reihe ${r1 + 1}/Spalte ${c1 + 1}</span>`
+      ? `<span>Kette <b style="color:${col}">${selPort + 1}</b> · ${PH[g.ph].n}: ${g.n} Module · ${de(g.w, 0)} W · ${de(g.a, 1)} A</span><span>Start Reihe ${r0 + 1}/Spalte ${c0 + 1} → Ende Reihe ${r1 + 1}/Spalte ${c1 + 1}</span>`
       : `<span>Port <b style="color:${col}">${selPort + 1}</b>: ${g.n} Module · ${fmt(g.n * p.mw * p.mh)} px</span><span>Start Reihe ${r0 + 1}/Spalte ${c0 + 1} → Ende Reihe ${r1 + 1}/Spalte ${c1 + 1}</span><span>${g.down ? 'von oben nach unten' : 'von links nach rechts'}</span>`;
   } else el.textContent = `Modul antippen für Details · ${name} antippen zum Hervorheben`;
 }
 
 function renderPower(p, P) {
   const w = P.pw, conn = p.conn === 'schuko' ? 'Schuko' : `CEE ${p.conn} A`;
-  $('powsub').textContent = `${p.cols * p.rows} Module × ${p.wpm} W · reihenweise von oben`;
+  $('powsub').textContent = `${p.cols * p.rows} Module × ${de(p.wpm, 1)} W · reihenweise von oben`;
   const lim = p.conn === 'schuko' ? 16 * p.pres / 100 : +p.conn * p.pres / 100;
   const bars = w.phA.map((a, i) => `<div title="${PH[i].n}"><span style="width:${Math.min(100, a / lim * 100)}%;background:${PH[i].s}"></span></div>`).join('');
   $('pstats').innerHTML = [
@@ -576,8 +579,8 @@ function renderPower(p, P) {
   ].map(([k, v, sub, extra = '']) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${sub}</div>${extra}</div>`).join('');
   const where = c => c.c0 != null ? `Reihe ${c.r0 + 1}, Spalte ${c.c0 + 1}–${c.c1 + 1}` : c.r0 === c.r1 ? `Reihe ${c.r0 + 1}` : `Reihe ${c.r0 + 1}–${c.r1 + 1}`;
   $('ptab').innerHTML = `<thead><tr><th>Kette</th><th>${p.conn === 'schuko' ? 'Steckdose' : 'Phase'}</th><th>Bereich</th><th>Module</th><th>Leistung</th><th>Strom</th></tr></thead><tbody>` +
-    w.chains.map((c, i) => `<tr data-chain="${i}"><td>${i + 1}</td><td>${p.conn === 'schuko' ? `Sicherung ${i + 1}` : `<span class="ph" style="background:${PH[c.ph].f}22;border-color:${PH[c.ph].s};color:${PH[c.ph].s}">${PH[c.ph].n}</span>`}</td><td>${where(c)}</td><td>${c.n}</td><td>${c.w.toLocaleString("de-DE")} W</td><td>${de(c.a, 1)} A</td></tr>`).join('') +
-    `</tbody><tfoot><tr><td colspan="3">Gesamt</td><td>${p.cols * p.rows}</td><td>${w.totalW.toLocaleString("de-DE")} W</td><td>${de(w.totalA, 1)} A</td></tr></tfoot>`;
+    w.chains.map((c, i) => `<tr data-chain="${i}"><td>${i + 1}</td><td>${p.conn === 'schuko' ? `Sicherung ${i + 1}` : `<span class="ph" style="background:${PH[c.ph].f}22;border-color:${PH[c.ph].s};color:${PH[c.ph].s}">${PH[c.ph].n}</span>`}</td><td>${where(c)}</td><td>${c.n}</td><td>${de(c.w, 0)} W</td><td>${de(c.a, 1)} A</td></tr>`).join('') +
+    `</tbody><tfoot><tr><td colspan="3">Gesamt</td><td>${p.cols * p.rows}</td><td>${de(w.totalW, 0)} W</td><td>${de(w.totalA, 1)} A</td></tr></tfoot>`;
   $('pmsgs').innerHTML = w.msgs.map(([k, t]) => `<div class="msg ${k}">${t}</div>`).join('');
 }
 
@@ -699,6 +702,8 @@ function render() {
   const P = plan(p); last = { p, P };
   $('wayset').hidden = !P.near;
   $('wayhint').textContent = P.near ? (p.way === 'A' ? `Standard ${P.input.w} × ${P.input.h}, ${de(Math.abs(P.dev) * 100, 1)} % gestreckt` : `Eigene Auflösung ${fmt(P.input.w)} × ${fmt(P.input.h)}, unverzerrt`) : '';
+  $('pxhint').textContent = `Pixelabstand ${de(p.cw * 10 / p.mw, 2)} mm – wird bei Änderung der Modulgröße automatisch mitgerechnet.`;
+  $('wpmhint').textContent = `= ${de(p.wpm, 1)} W pro Modul (${p.mw} × ${p.mh} px)`;
   const sizeW = p.cols * p.cw / 100, sizeH = p.rows * p.ch / 100;
   $('res').textContent = `${fmt(P.W)} × ${fmt(P.H)}`;
   $('ressub').textContent = `${de(sizeW)} × ${de(sizeH)} m · ${p.cols} × ${p.rows} = ${p.cols * p.rows} Module · ${fmt(P.total)} px · ca. ${de(p.cw * 10 / p.mw, 2)} mm Pitch`;
@@ -837,7 +842,16 @@ function custSync(from) {
 }
 ['wm', 'hm'].forEach(id => $(id).addEventListener('input', () => { custSync('m'); render(); }));
 ['cols', 'rows'].forEach(id => $(id).addEventListener('input', () => { custSync('mod'); render(); }));
-['cw', 'ch'].forEach(id => $(id).addEventListener('input', () => custSync(cm === 'm' ? 'm' : 'mod')));
+let ppcX = 256 / 50, ppcY = 256 / 50; // Pixel pro cm, aus 50 cm = 256 px
+['cw', 'ch'].forEach(id => $(id).addEventListener('input', () => {
+  const v = parseFloat($(id).value); if (!(v > 0)) return;
+  if (id === 'cw') $('mw').value = Math.round(v * ppcX); else $('mh').value = Math.round(v * ppcY);
+  custSync(cm === 'm' ? 'm' : 'mod'); render();
+}));
+['mw', 'mh'].forEach(id => $(id).addEventListener('input', () => {
+  const px = parseFloat($(id).value), cmv = parseFloat($(id === 'mw' ? 'cw' : 'ch').value);
+  if (px > 0 && cmv > 0) { if (id === 'mw') ppcX = px / cmv; else ppcY = px / cmv; }
+}));
 seg('cmseg', 'cm', v => { cm = v; $('cm-m').hidden = v !== 'm'; $('cm-mod').hidden = v !== 'mod'; custSync(v === 'm' ? 'mod' : null); });
 $('cust').addEventListener('click', () => {
   const open = $('custpanel').hidden; $('custpanel').hidden = !open; $('cust').setAttribute('aria-expanded', open);
@@ -847,7 +861,7 @@ $('cust').addEventListener('click', () => {
 document.querySelector('.quick').addEventListener('click', e => {
   const b = e.target.closest('[data-q]'); if (!b) return;
   const [c, r] = b.dataset.q.split(',');
-  Object.entries({ cols: c, rows: r, mw: 256, mh: 256, cw: 50, ch: 50 }).forEach(([k, v]) => $(k).value = v);
+  Object.entries({ cols: c, rows: r, mw: 256, mh: 256, cw: 50, ch: 50 }).forEach(([k, v]) => $(k).value = v); ppcX = ppcY = 256 / 50;
   $('custpanel').hidden = true; $('cust').setAttribute('aria-expanded', false);
   selPort = -1; selMod = null; custSync('mod'); render();
 });
