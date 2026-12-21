@@ -34,7 +34,7 @@ header p{color:var(--dim);margin:8px 0 0;max-width:62ch}
 </style>
 <header class="wrap">
   <h1>LED-Wand</h1>
-  <p>Module eingeben – du bekommst Auflösung, Verkabelung, Controller-, Windows- und OBS-Einstellungen für Wände, die nicht 16:9 sind.</p>
+  <p>Module eingeben – du bekommst Auflösung, Verkabelung, Controller-, Windows- und OBS-Einstellungen für deine Wand.</p>
 </header>
 
 <style>
@@ -58,12 +58,29 @@ details summary{cursor:pointer;color:var(--dim);font-size:14px;padding:6px 0}
 #dia{width:100%;display:block;background:var(--card);border:1px solid var(--line);border-radius:14px}
 .warn{border-left:4px solid var(--red);background:color-mix(in srgb,var(--red) 8%,transparent);padding:10px 12px;border-radius:6px;margin:0}
 .ok{border-left:4px solid var(--blue);background:color-mix(in srgb,var(--blue) 8%,transparent);padding:10px 12px;border-radius:6px;margin:0}
+.quick{display:flex;flex-wrap:wrap;gap:8px}.quick button{flex:1 1 90px;line-height:1.2}.quick small{display:block;color:var(--dim);font-size:12px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--dim)}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 </style>
 <main class="wrap">
 <div class="top">
   <form id="f" autocomplete="off">
+    <fieldset>
+      <legend>Schnellzugriff · annähernd 16:9</legend>
+      <div class="quick">
+        <button type="button" data-q="11,6">5,5 × 3 m<small>2816 × 1536</small></button>
+        <button type="button" data-q="9,5">4,5 × 2,5 m<small>2304 × 1280</small></button>
+        <button type="button" data-q="7,4">3,5 × 2 m<small>1792 × 1024</small></button>
+      </div>
+      <label class="f">Module 50 × 50 cm, 256 × 256 px</label>
+    </fieldset>
+    <fieldset id="wayset" hidden>
+      <legend>Annähernd 16:9 – welcher Weg?</legend>
+      <select id="way" aria-label="Weg bei annähernd 16:9">
+        <option value="A">A – Standard 16:9, strecken</option>
+        <option value="B">B – pixelgenau</option>
+      </select>
+    </fieldset>
     <fieldset>
       <legend>Module</legend>
       <div class="pair"><input id="cols" type="number" inputmode="numeric" min="1" max="200" value="12" aria-label="Module nebeneinander"><span>×</span><input id="rows" type="number" inputmode="numeric" min="1" max="200" value="2" aria-label="Module übereinander"></div>
@@ -151,7 +168,7 @@ function read() {
   const n = id => Math.max(0, parseFloat($(id).value) || 0);
   return { cols: Math.round(n('cols')), rows: Math.round(n('rows')), mw: Math.round(n('mw')), mh: Math.round(n('mh')),
     cw: n('cw'), ch: n('ch'), ctl: $('ctl').value, fps: +$('fps').value,
-    ports: Math.round(n('ports')) || 1, cap: Math.round(n('cap')) || 650000, load: +$('load').value || 100, minh: Math.round(n('minh')) || 0 };
+    ports: Math.round(n('ports')) || 1, cap: Math.round(n('cap')) || 650000, load: +$('load').value || 100, minh: Math.round(n('minh')) || 0, way: $('way').value };
 }
 
 function plan(p) {
@@ -196,15 +213,21 @@ function plan(p) {
   }
   // Eingang
   const std = STD.find(([w, h]) => w === W && h === H);
+  const dev = (W / H) / (16 / 9) - 1, near = !std && Math.abs(dev) <= 0.05;
   const inH = std ? H : Math.max(H, p.minh), inW = W;
   const capSel = CAPS.find(k => inW <= k.w && inH <= k.h);
   let input;
-  if (std) input = { custom:false, w:W, h:H, cap: W > 1920 ? 'DL / 4K' : 'SL', crop:false };
+  if (near && p.way === 'A') { const big = W > 1920; input = { custom:false, w: big ? 3840 : 1920, h: big ? 2160 : 1080, cap: big ? '4K' : 'SL', crop:false, full:true }; }
+  else if (std) input = { custom:false, w:W, h:H, cap: W > 1920 ? 'DL / 4K' : 'SL', crop:false };
   else if (capSel) input = { custom:true, w:inW, h:inH, cap:capSel.k, crop: inH > H };
   else { input = { custom:false, w:3840, h:2160, cap:'4K', crop:true, tooWide:true };
     msgs.push(['warn', `Breiter als ${fmt(8192)} px geht nicht als benutzerdefinierter Eingang. Dann Standard 3840 × 2160 nutzen und Inhalte in Streifen auf mehrere Ebenen verteilen.`]); }
+  const pct = (Math.abs(dev) * 100).toLocaleString('de-DE', { maximumFractionDigits: 1 });
+  if (near && !msgs.length) msgs.push(['ok', p.way === 'A'
+    ? `<b>Annähernd 16:9</b> (${pct} % ${dev > 0 ? 'breiter' : 'schmaler'}). Weg A: Laptop läuft normal in ${input.w} × ${input.h}, der Controller streckt das Bild auf die ganze Wand – um ${pct} % ${dev > 0 ? 'in die Breite' : 'in die Höhe'}, kaum sichtbar. Ideal für PowerPoint, Videos und fertige 16:9-Inhalte.`
+    : `<b>Annähernd 16:9</b> (${pct} % Abweichung). Weg B: benutzerdefinierter Eingang ${fmt(input.w)} × ${fmt(input.h)} @ ${p.fps} Hz – keine Verzerrung, Inhalte aber genau in ${fmt(W)} × ${fmt(H)} anlegen.`]);
   if (!msgs.length) msgs.push(['ok', std ? 'Standardformat – keine benutzerdefinierte Auflösung nötig.' : `Kein 16:9 – benutzerdefinierter Eingang ${fmt(inW)} × ${fmt(inH)} @ ${p.fps} Hz.`]);
-  return { W, H, total, groups, mode, portsUsed, input, msgs };
+  return { W, H, total, groups, mode, portsUsed, input, msgs, near, dev };
 }
 
 function ratio(w, h) { const r = w / h; return r >= 1 ? `${(Math.round(r * 100) / 100).toLocaleString('de-DE')}:1` : `1:${(Math.round(h / w * 100) / 100).toLocaleString('de-DE')}`; }
@@ -240,6 +263,7 @@ function render() {
   const p = read();
   if (!(p.cols && p.rows && p.mw && p.mh)) return;
   const P = plan(p); last = { p, P };
+  $('wayset').hidden = !P.near;
   const sizeW = p.cols * p.cw / 100, sizeH = p.rows * p.ch / 100;
   $('res').textContent = `${fmt(P.W)} × ${fmt(P.H)}`;
   $('sub').textContent = `${ratio(P.W, P.H)} · ${fmt(P.total)} Pixel · ${sizeW.toLocaleString('de-DE')} × ${sizeH.toLocaleString('de-DE')} m · ${P.portsUsed} Port${P.portsUsed === 1 ? '' : 's'}`;
@@ -280,7 +304,7 @@ function render() {
     card('5', 'Eingang einstellen', steps([
       `Hauptmenü → Eingangseinstellungen (Input Settings) → ${path('Input Source')} = <b>HDMI 1</b> (der HDMI-2.0-Eingang)`,
       `${path('Capacity')} (Anschlusskapazität) = <b>${I.cap}</b>${I.cap === 'DL' ? ' – SL schafft nur 2048 px Breite' : ''}`,
-      I.custom ? `Auflösung bzw. EDID → <b>Custom</b> (Benutzerdefiniert): <b>Width ${I.w}</b>, <b>Height ${I.h}</b>, <b>Frame Rate ${p.fps} Hz</b> → <b>Apply</b> (Anwenden)` : `Auflösung bzw. EDID → <b>Standard</b>: ${I.w} × ${I.h}, ${p.fps} Hz → <b>Apply</b>`,
+      I.custom ? `Auflösung bzw. EDID → <b>Custom</b> (Benutzerdefiniert): <b>Width ${I.w}</b>, <b>Height ${I.h}</b>, <b>Frame Rate ${p.fps} Hz</b> → <b>Apply</b> (Anwenden)` : `Auflösung bzw. EDID → <b>Standard</b>: <b>${I.w} × ${I.h}</b>, <b>${p.fps} Hz</b> → <b>Apply</b>${I.full ? ' (normales 16:9 – Windows erkennt das ohne Weiteres)' : ''}`,
       'HDMI-Kabel am Laptop <b>abziehen und wieder einstecken</b>, damit Windows die neue Auflösung liest.',
       `Kontrolle auf dem Startbildschirm: „Ebene1 HDMI 1 <b>${I.w}×${I.h}@${p.fps}</b>“`]) +
       (I.custom && I.h > P.H ? `<p class="note">Die Höhe ist auf ${I.h} angehoben, weil der Controller kleinere benutzerdefinierte Höhen nicht annimmt. Die unteren ${I.h - P.H} Zeilen werden nicht angezeigt.</p>` : '')),
@@ -289,7 +313,7 @@ function render() {
       `Hauptmenü → ${path('Layer Settings', 'Layer Settings')} (Ebeneneinstellungen)`,
       '<b>Layer No.</b> (Ebene) = <b>1</b>, <b>Layer Status</b> = <b>Ein</b>',
       '<b>Input Source</b> (Eingang) = <b>HDMI 1</b>',
-      `<b>Scaling Mode</b> (Skalierung) = <b>Pixel to Pixel</b> (1:1) – oder <b>Custom</b> mit <b>H Width ${I.w}</b>, <b>V Height ${I.h}</b>`,
+      I.full ? `<b>Scaling Mode</b> (Skalierung) = <b>Full Screen</b> (Vollbild) – das 16:9-Bild füllt die ganze Wand ${fmt(P.W)} × ${fmt(P.H)}. Oder <b>Custom</b> mit <b>H Width ${P.W}</b>, <b>V Height ${P.H}</b>.` : `<b>Scaling Mode</b> (Skalierung) = <b>Pixel to Pixel</b> (1:1) – oder <b>Custom</b> mit <b>H Width ${I.w}</b>, <b>V Height ${I.h}</b>`,
       '<b>Initial X</b> = <b>0</b>, <b>Initial Y</b> = <b>0</b>']) +
       (I.crop ? `<p class="note">Die Ebene ist ${I.h - P.H} Zeilen höher als die Wand – was unten übersteht, wird nicht angezeigt. Alternativ unter Input Source → <b>Input Crop</b> (Zuschnitt): Status Ein, H Width ${P.W}, V Height ${P.H}, Initial X 0, Initial Y 0, und die Ebene auf ${P.W} × ${P.H}.</p>` : '')),
     card('8', 'Synchronisation', steps([
@@ -298,9 +322,9 @@ function render() {
       `Alternativ <b>Internal</b> (Intern) mit <b>${p.fps} Hz</b> – dann muss der Laptop genau ${p.fps},000 Hz liefern.`])),
     card('9', 'Prüfen & Helligkeit', steps([
       `Hauptmenü → ${path('Display Control', 'Test Pattern')} (Testbild) → <b>Grid</b> (Gitter): prüft, ob alle Module leuchten und das Raster durchgehend ist. Danach wieder ausschalten.`,
-      'Testbild unten in OBS bei 0 / 0 einfügen: Rahmen an allen vier Kanten sichtbar, Nummern 1 … in der richtigen Reihenfolge?',
+      I.full ? 'Testbild unten in OBS einfügen und mit Rechtsklick → Transformieren → <b>Auf Bildschirmgröße strecken</b> (Strg + S) auf die ganze Fläche ziehen: Rahmen an allen vier Kanten sichtbar, Nummern in der richtigen Reihenfolge?' : 'Testbild unten in OBS bei 0 / 0 einfügen: Rahmen an allen vier Kanten sichtbar, Nummern 1 … in der richtigen Reihenfolge?',
       `Hauptmenü → ${path('Screen Brightness')} (Helligkeit): Knopf drehen, Wand beobachten, Knopf drücken = übernehmen. Innen meist 20–40 % ausreichend.`])),
-    card('10', 'OBS', steps([`Einstellungen → Video: Basis- und Ausgabe-Auflösung <b>${I.w} × ${I.h}</b>, <b>${p.fps} FPS</b>`, `Inhalte <b>${P.W} × ${P.H}</b> bei <b>0 / 0</b>${I.crop && !I.tooWide ? ', Rest bleibt schwarz' : ''}`, 'Rechtsklick in die Vorschau → <b>Vollbild-Projektor</b> → LED-Bildschirm', `Browserquellen: „Benutzerdefinierte Bildrate“ <b>${p.fps}</b>`])),
+    card('10', 'OBS', steps([`Einstellungen → Video: Basis- und Ausgabe-Auflösung <b>${I.w} × ${I.h}</b>, <b>${p.fps} FPS</b>`, I.full ? `Inhalte ganz normal in 16:9 über die volle Fläche ${I.w} × ${I.h} – Kreise und Logos werden auf der Wand um ${(Math.abs(P.dev) * 100).toLocaleString('de-DE', { maximumFractionDigits: 1 })} % ${P.dev > 0 ? 'breiter' : 'schmaler'}` : `Inhalte <b>${P.W} × ${P.H}</b> bei <b>0 / 0</b>${I.crop && !I.tooWide ? ', Rest bleibt schwarz' : ''}`, 'Rechtsklick in die Vorschau → <b>Vollbild-Projektor</b> → LED-Bildschirm', `Browserquellen: „Benutzerdefinierte Bildrate“ <b>${p.fps}</b>`])),
     card('11', 'Preset speichern', steps([
       'Vorne die Taste <b>PRESET</b> drücken (oder Hauptmenü → Preset Settings).',
       'Freien Preset-Platz wählen, Knopf drücken → <b>Save</b> (Speichern).',
@@ -359,7 +383,7 @@ $('copy').addEventListener('click', async () => {
 $('ctl').addEventListener('change', () => { const c = CTL[$('ctl').value]; if (c) { $('ports').value = c.ports; $('cap').value = c.cap; } render(); });
 
 // gespeicherte Aufbauten
-const KEY = 'ledwand.setups', FIELDS = ['cols','rows','mw','mh','cw','ch','ctl','fps','ports','load','cap','minh'];
+const KEY = 'ledwand.setups', FIELDS = ['cols','rows','mw','mh','cw','ch','ctl','fps','ports','load','cap','minh','way'];
 const loadS = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
 const storeS = a => { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch {} };
 function listS() {
@@ -376,7 +400,14 @@ $('saved').addEventListener('click', e => {
   if (d != null) { a.splice(d, 1); storeS(a); listS(); }
 });
 
+document.querySelector('.quick').addEventListener('click', e => {
+  const b = e.target.closest('button[data-q]'); if (!b) return;
+  const [c, r] = b.dataset.q.split(',');
+  Object.entries({ cols: c, rows: r, mw: 256, mh: 256, cw: 50, ch: 50 }).forEach(([k, v]) => $(k).value = v);
+  render(); $('res').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+});
 $('f').addEventListener('input', render);
+$('f').addEventListener('change', render);
 $('f').addEventListener('submit', e => e.preventDefault());
 const ro = new ResizeObserver(() => last && drawDia(last.p, last.P)); ro.observe($('dia'));
 listS(); render();
