@@ -52,8 +52,17 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 .chip small{font-family:var(--mono);font-size:11px;color:var(--dim)}
 .chip:hover{border-color:#3a4256}
 .chip[aria-pressed=true]{border-color:transparent;background:linear-gradient(var(--card),var(--card)) padding-box,var(--grad) border-box;border:1px solid transparent}
-@media(max-width:760px){.top .wrap{flex-wrap:wrap;gap:4px 12px;padding-bottom:8px}.top .spacer{display:none}.quick{width:100%}}
+@media(max-width:760px){.top{position:static}.top .wrap{flex-wrap:wrap;gap:4px 12px;padding-bottom:10px}.top .spacer{display:none}.quick{width:100%;display:grid;grid-template-columns:1fr 1fr;overflow:visible}.chip{width:100%}}
 
+/* Benutzerdefiniert */
+.custp{margin-top:18px;animation:drop .2s ease-out}
+@keyframes drop{from{opacity:0;transform:translateY(-6px)}}
+.custhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.custhead h2{font-size:17px}.custhead .seg{width:auto}
+.custgrid{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:16px;align-items:end}
+@media(max-width:700px){.custgrid{grid-template-columns:minmax(0,1fr)}}
+.custres{font-size:14px;color:var(--dim);background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;min-height:44px}
+.custres b{font-family:var(--mono)}
 /* Hauptlayout */
 .layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:22px;padding:22px 0 10px;align-items:start}
 @media(max-width:980px){.layout{grid-template-columns:minmax(0,1fr)}}
@@ -171,19 +180,36 @@ footer{padding:36px 0 calc(30px + env(safe-area-inset-bottom));color:var(--faint
       <button type="button" class="chip" data-q="11,6"><span>5,5 × 3 m</span><small>2816 × 1536</small></button>
       <button type="button" class="chip" data-q="9,5"><span>4,5 × 2,5 m</span><small>2304 × 1280</small></button>
       <button type="button" class="chip" data-q="7,4"><span>3,5 × 2 m</span><small>1792 × 1024</small></button>
+      <button type="button" class="chip" id="cust" aria-expanded="false" aria-controls="custpanel"><span>Benutzerdefiniert</span><small>eigene Größe</small></button>
     </nav>
   </div>
 </header>
 
 <main class="wrap">
+<section class="panel custp" id="custpanel" hidden>
+  <div class="custhead">
+    <h2>Benutzerdefinierte Größe</h2>
+    <div class="seg" id="cmseg">
+      <button type="button" data-cm="m" aria-pressed="true">in Metern</button>
+      <button type="button" data-cm="mod" aria-pressed="false">in Modulen</button>
+    </div>
+  </div>
+  <div class="custgrid">
+    <div id="cm-m">
+      <span class="lbl" style="margin-top:0">Breite × Höhe in Metern</span>
+      <div class="pair"><input id="wm" type="number" inputmode="decimal" min="0.1" step="0.5" value="5.5" aria-label="Breite in Metern"><i>×</i><input id="hm" type="number" inputmode="decimal" min="0.1" step="0.5" value="3" aria-label="Höhe in Metern"></div>
+    </div>
+    <div id="cm-mod" hidden>
+      <span class="lbl" style="margin-top:0">Module nebeneinander × übereinander</span>
+      <div class="pair"><input id="cols" type="number" inputmode="numeric" min="1" max="200" value="11" aria-label="Module nebeneinander"><i>×</i><input id="rows" type="number" inputmode="numeric" min="1" max="200" value="6" aria-label="Module übereinander"></div>
+    </div>
+    <div class="custres" id="custres"></div>
+  </div>
+</section>
 <div class="layout">
   <aside class="panel">
     <form id="f" autocomplete="off">
       <div class="ptitle">Aufbau</div>
-      <fieldset class="grp">
-        <legend>Module · nebeneinander × übereinander</legend>
-        <div class="pair"><input id="cols" type="number" inputmode="numeric" min="1" max="200" value="11" aria-label="Module nebeneinander"><i>×</i><input id="rows" type="number" inputmode="numeric" min="1" max="200" value="6" aria-label="Module übereinander"></div>
-      </fieldset>
       <fieldset class="grp">
         <legend>Pixel pro Modul</legend>
         <div class="pair"><input id="mw" type="number" inputmode="numeric" min="8" max="2048" value="256" aria-label="Pixel Breite pro Modul"><i>×</i><input id="mh" type="number" inputmode="numeric" min="8" max="2048" value="256" aria-label="Pixel Höhe pro Modul"></div>
@@ -531,7 +557,8 @@ function render() {
   $('pts').textContent = P.portsUsed;
   $('ptssub').textContent = `von ${p.ports} · max. ${P.maxN} Mod./Port`;
   $('msgs').innerHTML = P.msgs.map(([k, t]) => `<div class="msg ${k}">${t}</div>`).join('');
-  document.querySelectorAll('.chip').forEach(b => { const [c, r] = b.dataset.q.split(','); b.setAttribute('aria-pressed', +c === p.cols && +r === p.rows && p.mw === 256 && p.mh === 256 && p.cw === 50 && p.ch === 50); });
+  $('cust').setAttribute('aria-pressed', !$('custpanel').hidden);
+  document.querySelectorAll('.chip[data-q]').forEach(b => { const [c, r] = b.dataset.q.split(','); b.setAttribute('aria-pressed', +c === p.cols && +r === p.rows && p.mw === 256 && p.mh === 256 && p.cw === 50 && p.ch === 50); });
   if (selPort >= P.portsUsed) selPort = -1;
   if (selMod && (selMod[0] >= p.rows || selMod[1] >= p.cols)) selMod = null;
   drawDia(p, P);
@@ -634,11 +661,33 @@ $('leg').addEventListener('click', e => {
   const i = +b.dataset.port; selPort = selPort === i ? -1 : i; selMod = null; drawDia(last.p, last.P);
 });
 
+let cm = 'm';
+function custSync(from) {
+  const cw = parseFloat($('cw').value) || 50, ch = parseFloat($('ch').value) || 50;
+  if (from === 'm') {
+    $('cols').value = Math.max(1, Math.round((parseFloat($('wm').value) || 0) * 100 / cw));
+    $('rows').value = Math.max(1, Math.round((parseFloat($('hm').value) || 0) * 100 / ch));
+  } else if (from === 'mod') {
+    $('wm').value = +(($('cols').value * cw) / 100).toFixed(2); $('hm').value = +(($('rows').value * ch) / 100).toFixed(2);
+  }
+  const c = +$('cols').value, r = +$('rows').value, aw = c * cw / 100, ah = r * ch / 100;
+  const off = cm === 'm' && (Math.abs(aw - (parseFloat($('wm').value) || 0)) > 0.001 || Math.abs(ah - (parseFloat($('hm').value) || 0)) > 0.001);
+  $('custres').innerHTML = `→ <b>${c} × ${r}</b> Module = <b>${de(aw)} × ${de(ah)} m</b>` + (off ? ` <span style="color:var(--warn)">(gerundet auf ganze Module à ${de(cw)} × ${de(ch)} cm)</span>` : '');
+}
+['wm', 'hm'].forEach(id => $(id).addEventListener('input', () => { custSync('m'); render(); }));
+['cols', 'rows'].forEach(id => $(id).addEventListener('input', () => { custSync('mod'); render(); }));
+['cw', 'ch'].forEach(id => $(id).addEventListener('input', () => custSync(cm === 'm' ? 'm' : 'mod')));
+seg('cmseg', 'cm', v => { cm = v; $('cm-m').hidden = v !== 'm'; $('cm-mod').hidden = v !== 'mod'; custSync(v === 'm' ? 'mod' : null); });
+$('cust').addEventListener('click', () => {
+  const open = $('custpanel').hidden; $('custpanel').hidden = !open; $('cust').setAttribute('aria-expanded', open);
+  if (open) { custSync('mod'); $('custpanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); (cm === 'm' ? $('wm') : $('cols')).focus({ preventScroll: true }); }
+  render();
+});
 document.querySelector('.quick').addEventListener('click', e => {
   const b = e.target.closest('[data-q]'); if (!b) return;
   const [c, r] = b.dataset.q.split(',');
   Object.entries({ cols: c, rows: r, mw: 256, mh: 256, cw: 50, ch: 50 }).forEach(([k, v]) => $(k).value = v);
-  selPort = -1; selMod = null; render();
+  selPort = -1; selMod = null; custSync('mod'); render();
 });
 
 $('copy').addEventListener('click', async () => {
@@ -668,14 +717,14 @@ $('save').addEventListener('click', () => {
 });
 $('saved').addEventListener('click', e => {
   const l = e.target.dataset.l, d = e.target.dataset.d, a = loadS();
-  if (l != null) { FIELDS.forEach(k => { if (a[l].v[k] != null) $(k).value = a[l].v[k]; }); setSeg('wayseg', 'way', $('way').value); setSeg('fpsseg', 'fps', $('fps').value); render(); }
+  if (l != null) { FIELDS.forEach(k => { if (a[l].v[k] != null) $(k).value = a[l].v[k]; }); setSeg('wayseg', 'way', $('way').value); setSeg('fpsseg', 'fps', $('fps').value); custSync('mod'); render(); }
   if (d != null) { a.splice(d, 1); storeS(a); listS(); }
 });
 
 $('f').addEventListener('input', render);
 $('f').addEventListener('submit', e => e.preventDefault());
 let rw = 0; new ResizeObserver(en => { const w = Math.round(en[0].contentRect.width); if (w !== rw) { rw = w; last && drawDia(last.p, last.P); } }).observe($('dia'));
-listS(); render();
+listS(); custSync('mod'); render();
 document.fonts?.ready.then(() => last && drawTest());
 }
 </script>
