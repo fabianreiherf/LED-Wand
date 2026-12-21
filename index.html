@@ -253,7 +253,7 @@ footer{padding:36px 0 calc(30px + env(safe-area-inset-bottom));color:var(--faint
       </fieldset>
       <fieldset class="grp" style="margin:0">
         <legend>Aufbau speichern</legend>
-        <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px"><input id="sname" placeholder="z. B. Lichtmessball" aria-label="Name des Aufbaus" style="font-family:var(--sans)"><button type="button" class="btn" id="save">Sichern</button></div>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px"><input id="sname" placeholder="" aria-label="Name des Aufbaus" style="font-family:var(--sans)"><button type="button" class="btn" id="save">Sichern</button></div>
         <div id="saved" class="saved"></div>
       </fieldset>
     </form>
@@ -687,6 +687,7 @@ document.querySelector('.quick').addEventListener('click', e => {
   const b = e.target.closest('[data-q]'); if (!b) return;
   const [c, r] = b.dataset.q.split(',');
   Object.entries({ cols: c, rows: r, mw: 256, mh: 256, cw: 50, ch: 50 }).forEach(([k, v]) => $(k).value = v);
+  $('custpanel').hidden = true; $('cust').setAttribute('aria-expanded', false);
   selPort = -1; selMod = null; custSync('mod'); render();
 });
 
