@@ -95,7 +95,7 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 #toposeg{max-width:420px}
 .leermsg{display:none;color:var(--dim)}
 .leer .leermsg{display:block}
-.leer .layout>section,.leer #cards,.leer #tbwrap,.leer .tbbar,.leer #tbhint,.leer .prog,.leer .sechead .btn{display:none!important}
+.leer .layout>section,.leer #cards,.leer #imgpane,.leer #vidpane,.leer #fieldbox,.leer #bvseg,.leer .prog,.leer .sechead .btn{display:none!important}
 #dia .jump{stroke:#fff;stroke-dasharray:2 5;stroke-linecap:round}
 /* Hauptlayout */
 .layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:22px;padding:22px 0 10px;align-items:start}
@@ -222,7 +222,18 @@ details.adv summary::before{content:"＋ "}details.adv[open] summary::before{con
 .tbwrap{position:relative;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:#000}
 #tb{width:100%;height:auto;display:block}
 .tbwrap:fullscreen{border:0;border-radius:0;display:grid;place-items:center}
-.tbwrap:fullscreen #tb{width:100vw;height:100vh;object-fit:contain}
+#tv{width:100%;height:auto;display:block}
+.vtrack{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.12)}.vtrack div{height:100%;width:0;background:var(--grad)}
+.tbwrap:fullscreen .vtrack{display:none}
+.vopts{display:flex;flex-wrap:wrap;gap:6px 24px}.vopts .seg{min-width:200px}
+.vfl{display:inline-flex;align-items:center;cursor:pointer;position:relative}.vfl input{position:absolute;inset:0;opacity:0;min-height:0;cursor:pointer}
+.vparts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:8px}
+.vp{display:grid;grid-template-columns:36px minmax(0,1fr) 40px;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px}
+.vp.now{border-color:#3d8bff}.vp small{display:block;color:var(--dim);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vp button{border:1px solid var(--line);background:var(--bg2);border-radius:9px;height:36px;padding:0}.vp button:disabled{opacity:.35}
+.vck{color:transparent!important}.vck[aria-pressed=true]{background:var(--ok)!important;border-color:var(--ok)!important;color:#06140d!important}
+.vbusy .vparts,.vbusy .vopts,.vbusy #vplay,.vbusy #vfs,.vbusy #bvseg,.vbusy .tabs,.vbusy .quick,.vbusy aside,.vbusy #freepanel,.vbusy #custpanel{pointer-events:none;opacity:.45}
+.fh{font-size:18px;margin:22px 0 0}
 .tbbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
 .tbbar .seg{width:auto}
 footer{padding:36px 0 calc(30px + env(safe-area-inset-bottom));color:var(--faint);font-size:12px}
@@ -407,8 +418,13 @@ footer{padding:36px 0 calc(30px + env(safe-area-inset-bottom));color:var(--faint
 </section>
 
 <section class="sec" data-tab="test">
-  <div class="sechead"><h2>Testbild</h2></div>
+  <div class="sechead"><h2>Testbild</h2>
+    <div class="seg" id="bvseg" style="width:auto">
+      <button type="button" data-bv="b" aria-pressed="true">Bild</button>
+      <button type="button" data-bv="v" aria-pressed="false">Video</button>
+    </div></div>
   <p class="leermsg">Noch keine Module gesetzt. Tippe unter „Wand“ in der freien Form Module an.</p>
+  <div id="imgpane">
   <div class="tbwrap" id="tbwrap"><canvas id="tb"></canvas></div>
   <div class="tbbar">
     <div class="seg" id="tbseg">
@@ -422,6 +438,30 @@ footer{padding:36px 0 calc(30px + env(safe-area-inset-bottom));color:var(--faint
     <span class="muted" id="dlnote"></span>
   </div>
   <p class="muted" id="tbhint" style="margin-top:8px"></p>
+  </div>
+  <div id="vidpane" hidden>
+    <div class="tbwrap" id="tvwrap"><canvas id="tv"></canvas><div class="vtrack"><div id="vbar"></div></div></div>
+    <div class="tbbar">
+      <button type="button" class="btn" id="vplay">Abspielen</button>
+      <button type="button" class="btn" id="vfs" hidden>Vollbild</button>
+      <button type="button" class="btn pri" id="vsave">Als Video speichern</button>
+      <span class="muted" id="vsum"></span>
+    </div>
+    <p class="muted" id="vnote" style="margin:8px 0 0"></p>
+    <div class="vopts">
+      <div><span class="lbl">Weiß-Helligkeit</span><div class="seg" id="vwseg"><button type="button" data-vw="186" aria-pressed="true">50 %</button><button type="button" data-vw="255" aria-pressed="false">100 %</button></div></div>
+      <div><span class="lbl">Eigenes Bild oder Video</span><label class="btn vfl">Datei wählen<input type="file" id="vfile" accept="image/*,video/*"></label>
+        <div class="seg" id="vfseg" style="margin-top:8px" hidden><button type="button" data-vf="out" aria-pressed="true">Füllen</button><button type="button" data-vf="in" aria-pressed="false">Ganz zeigen</button></div></div>
+    </div>
+    <span class="lbl">Teile · Haken = im Testvideo, ▶ = einzeln wiederholen</span>
+    <div class="vparts" id="vparts"></div>
+    <p class="muted" style="margin-top:10px">Bei 100 % Weiß fließt der höchste Strom. Ohne Datei testen: Browserfenster auf den LED-Bildschirm ziehen und „Vollbild“ drücken. Eigene Dateien bleiben auf deinem Gerät, das gespeicherte Video hat keinen Ton.</p>
+  </div>
+  <div id="fieldbox" hidden>
+    <h2 class="fh">Felder für OBS</h2>
+    <div class="tscroll"><table class="ptab" id="ftab"></table></div>
+    <p class="muted" style="margin-top:8px">In OBS: Rechtsklick auf die Quelle › Transformieren › Transformation bearbeiten.</p>
+  </div>
 </section>
 <nav class="tabs" id="tabs" aria-label="Bereiche">
   <button type="button" data-t="wand" aria-pressed="true"><span>▦</span>Wand</button>
@@ -432,6 +472,7 @@ footer{padding:36px 0 calc(30px + env(safe-area-inset-bottom));color:var(--faint
 <footer>LED-Wand · Rechner für NovaStar-Controller</footer>
 </main>
 
+<script src="vendor/mp4-muxer.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -442,6 +483,7 @@ const STD = [[1920,1080],[3840,2160],[1280,720],[4096,2160]];
 const fmt = n => n >= 10000 ? n.toLocaleString('de-DE') : String(n);
 const de = (n, d = 2) => n.toLocaleString('de-DE', { maximumFractionDigits: d });
 let last = null, view = 'front', selPort = -1, selMod = null, tbMode = 'mod';
+const vid = { f: 0, play: false, solo: '', white: 186, fit: 'out', own: null, name: '', now: '', busy: false, stop: false, low: document.createElement('canvas') };
 
 function read() {
   const n = id => Math.max(0, parseFloat($(id).value) || 0);
@@ -832,13 +874,15 @@ function buildSteps(p, P) {
     { id:'obs', t:'OBS', s:`Leinwand ${I.w} × ${I.h} · ${p.fps} FPS`, b: steps([
       `Einstellungen › Video: Basis- und Ausgabeauflösung <b>${I.w} × ${I.h}</b>, <b>${p.fps} FPS</b>`,
       I.full ? 'Inhalte ganz normal in 16:9 über die volle Fläche – fertige Videos, Folien und Grafiken passen direkt.' : `Inhalte <b>${P.W} × ${P.H}</b> bei <b>0 / 0</b>${I.crop && !I.tooWide ? ', der Rest bleibt schwarz' : ''}`,
-      p.mods ? 'Unter „Testbild“ die <b>OBS-Maske</b> speichern und als oberste Quelle einfügen, genauso groß wie die Inhalte. Dunkel heißt: Dort hängt kein Modul.' : '',
+      p.mods ? 'Unter „Testbild“ die <b>OBS-Maske</b> speichern und als oberste Quelle einfügen, genauso groß wie die Inhalte. Schwarz heißt: Dort hängt kein Modul. Danach mit dem Schloss sperren.' : '',
+      ...(p.mods ? fields(p, P).slice(0, 8).map(f => `Feld <b>${f.t}</b>: Position <b>${f.x} / ${f.y}</b>, Größe <b>${f.W} × ${f.H}</b>`) : []),
       'Rechtsklick in die Vorschau › <b>Vollbild-Projektor</b> › LED-Bildschirm',
       `Browserquellen: „Benutzerdefinierte Bildrate“ <b>${p.fps}</b>`]) },
     { id:'check', t:'Prüfen & Helligkeit', s:'Testbild · Helligkeit 20–40 %', b: steps([
       `Hauptmenü › ${path('Display Control', 'Test Pattern')} › <b>Grid</b>: leuchten alle Module, ist das Raster durchgehend? Danach ausschalten.`,
       I.full ? 'Testbild unten in OBS einfügen, Rechtsklick › Transformieren › <b>Auf Bildschirmgröße strecken</b> (Strg + S).' : 'Testbild unten in OBS bei <b>0 / 0</b> einfügen.',
       p.mods ? 'Hat jedes Modul einen vollständigen Rahmen, und stimmen die Nummern mit dem Testbild überein?' : 'Rahmen an allen vier Kanten sichtbar, Nummern in der richtigen Reihenfolge, Kreis rund?',
+      'Testvideo unter „Testbild › Video“ abspielen: Modul-Lauf in richtiger Reihenfolge, Laufschrift ohne Ruckeln, keine toten Pixel?',
       `Hauptmenü › ${path('Screen Brightness')}: drehen, Wand beobachten, drücken = übernehmen. Innen reichen meist 20–40 %.`]) },
     { id:'preset', t:'Preset speichern', s:'PRESET › Save', b: steps([
       'Vorne <b>PRESET</b> drücken (oder Hauptmenü › Preset Settings).',
@@ -908,24 +952,32 @@ function render() {
 }
 
 /* ---------- Testbild ---------- */
+// Vollbild: gestreckt bei 16:9-Eingang, pixelgenau oben links bei eigener Auflösung, sonst eingepasst
+function fitFull(c, full) {
+  c.style.cssText = ''; if (!full) return;
+  const I = last.P.input, d = devicePixelRatio || 1, sw = Math.round(screen.width * d), sh = Math.round(screen.height * d);
+  if (!I.full && Math.abs(sw - I.w) < 3 && Math.abs(sh - I.h) < 3) c.style.cssText = `position:absolute;left:0;top:0;width:${last.P.W / d}px;height:${last.P.H / d}px`;
+  else c.style.cssText = `width:100vw;height:100vh;object-fit:${I.full && Math.abs(sw / sh - 16 / 9) < .02 ? 'fill' : 'contain'}`;
+}
 function drawTest() {
   if (!last) return;
+  drawFields(); vRefresh();
   const { p, P } = last, cv = $('tb'), full = document.fullscreenElement === $('tbwrap');
   const sc = full ? 1 : Math.min(1, 1600 / P.W);
-  cv.width = Math.round(P.W * sc); cv.height = Math.round(P.H * sc);
+  cv.width = Math.round(P.W * sc); cv.height = Math.round(P.H * sc); fitFull(cv, full);
   if (tbMode === 'mask') paint(cv.getContext('2d'), p, P, sc, 'geo'); // Beispielinhalt unter der Maske
-  paint(cv.getContext('2d'), p, P, sc, tbMode);
+  paint(cv.getContext('2d'), p, P, sc, tbMode, true);
   $('dl').textContent = tbMode === 'mask' ? 'Als PNG speichern' : 'Als JPEG speichern';
-  if (tbMode === 'mask') { $('tbhint').textContent = `Vorschau mit Beispielbild. Gespeichert wird nur die Maske, mit Transparenz (deshalb PNG). In OBS als oberste Quelle einfügen${P.input.full ? ' und mit Strg + S auf Bildschirmgröße strecken' : ' bei 0 / 0'}. Dunkle Bereiche sind auf der Wand nicht zu sehen.`; return; }
+  if (tbMode === 'mask') { $('tbhint').textContent = `Vorschau mit Beispielbild. Gespeichert wird nur die Maske, mit Transparenz (deshalb PNG). In OBS als oberste Quelle einfügen${P.input.full ? ' und mit Strg + S auf Bildschirmgröße strecken' : ' bei 0 / 0'}. Die Lücken sind komplett schwarz, die orange Linie siehst du nur hier in der Vorschau.`; return; }
   $('tbhint').textContent = (tbMode === 'mod' ? 'Jedes Modul mit Nummer, Port-Farbe und 1-px-Rahmen. ' : tbMode === 'geo' ? 'Raster, Kreise und Ecken – Kreise müssen rund sein, alle Ecken sichtbar. ' : 'Farbbalken und Graustufen – prüft Farbe, Helligkeit und Gleichmäßigkeit. ') +
     (last.P.input.full ? 'In OBS einfügen und mit Strg + S auf Bildschirmgröße strecken.' : 'In OBS bei 0 / 0 einfügen.');
 }
-function paint(g, p, P, sc, mode) {
+function paint(g, p, P, sc, mode, pre) {
   const W = P.W * sc, H = P.H * sc, mw = p.mw * sc, mh = p.mh * sc, u = Math.min(W, H);
   const portOf = {}; P.groups.forEach((gr, i) => gr.seq.forEach(([r, c], j) => portOf[r + ',' + c] = [i, j]));
   const F = (w, s) => `${w} ${Math.max(6, s)}px "Space Grotesk", Inter, sans-serif`;
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  if (mode === 'mask') { gaps(g, p, mw, mh, 'rgba(8,10,15,.9)', Math.max(1.5, 4 * sc)); return; }
+  if (mode === 'mask') { gaps(g, p, mw, mh, '#000', pre ? 2 : 0); return; }
   let nr = 0;
   if (mode === 'col') {
     const bars = ['#ffffff','#ffff00','#00ffff','#00ff00','#ff00ff','#ff0000','#0000ff','#000000'];
@@ -984,6 +1036,34 @@ function gaps(g, p, mw, mh, fill, lw) {
     if (on(r, c - 1)) g.fillRect(x, y, lw, h); if (on(r, c + 1)) g.fillRect(x + w - lw, y, lw, h);
   }
 }
+// Freie Form in möglichst große Rechtecke zerlegen
+function fields(p, P) {
+  const on = new Set(p.mods), out = [];
+  while (on.size && out.length < 24) {
+    let best = null; const up = Array(p.cols).fill(0);
+    for (let r = 0; r < p.rows; r++) for (let c = 0; c < p.cols; c++) {
+      if (!on.has(r + ',' + c)) { up[c] = 0; continue; }
+      up[c]++; let h = up[c];
+      for (let k = c; k >= 0 && up[k] && (k === c || on.has(r + ',' + k)); k--) { h = Math.min(h, up[k]); const n = h * (c - k + 1); if (!best || n > best.n) best = { n, r: r - h + 1, c: k, h, w: c - k + 1 }; }
+    }
+    for (let r = best.r; r < best.r + best.h; r++) for (let c = best.c; c < best.c + best.w; c++) on.delete(r + ',' + c);
+    out.push(best);
+  }
+  const m = out[0], used = {}, fx = P.input.full ? P.input.w / P.W : 1, fy = P.input.full ? P.input.h / P.H : 1;
+  out.forEach((f, i) => {
+    let t = !i ? 'Hauptbild' : f.r + f.h <= m.r ? 'Oben' : f.r >= m.r + m.h ? 'Unten' : f.c + f.w <= m.c ? 'Links' : 'Rechts';
+    used[t] = (used[t] || 0) + 1; f.t = used[t] > 1 ? `${t} ${used[t]}` : t;
+    f.x = Math.round(f.c * p.mw * fx); f.y = Math.round(f.r * p.mh * fy); f.W = Math.round((f.c + f.w) * p.mw * fx) - f.x; f.H = Math.round((f.r + f.h) * p.mh * fy) - f.y;
+  });
+  out.rest = on.size; return out;
+}
+function drawFields() {
+  const { p, P } = last; $('fieldbox').hidden = !p.mods; if (!p.mods) return; const l = fields(p, P);
+  $('ftab').innerHTML = '<thead><tr><th>Feld</th><th>Position X / Y</th><th>Größe</th><th>Module</th></tr></thead><tbody>' + l.map(f => `<tr><td>${f.t}</td><td>${f.x} / ${f.y}</td><td>${f.W} × ${f.H}</td><td>${f.w} × ${f.h}</td></tr>`).join('') + (l.rest ? `<tr><td colspan="4">und ${l.rest} weitere Module</td></tr>` : '') + '</tbody>';
+}
+function saveFile(b, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
 function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 
 $('dl').addEventListener('click', () => {
@@ -997,8 +1077,7 @@ $('dl').addEventListener('click', () => {
       const d = window.claude?.use ? await window.claude.use('downloads') : null;
       if (d) { await d.save({ filename: name, data: b }); $('dlnote').textContent = 'Gespeichert ✓'; return; }
     } catch (e) { $('dlnote').textContent = 'Speichern abgebrochen.'; return; }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name;
-    document.body.appendChild(a); a.click(); a.remove();
+    saveFile(b, name);
   }, mask ? 'image/png' : 'image/jpeg', .95);
 });
 if (document.fullscreenEnabled) { $('fs').hidden = false; $('fs').addEventListener('click', () => $('tbwrap').requestFullscreen().catch(() => {})); }
@@ -1181,8 +1260,246 @@ $('saved').addEventListener('click', e => {
 $('f').addEventListener('input', render);
 $('f').addEventListener('submit', e => e.preventDefault());
 let rw = 0; new ResizeObserver(en => { const w = Math.round(en[0].contentRect.width); if (w !== rw) { rw = w; last && drawDia(last.p, last.P); } }).observe($('dia'));
+/* ---------- Testvideo ---------- */
+const TAU = Math.PI * 2, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = x => x * x * (3 - 2 * x), mix = (a, b, t) => a + (b - a) * t;
+const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const PARTS = [
+  { k:'mod', t:'Modul-Lauf', d:10, on:1, s:'Verkabelung, vertauschte Module' },
+  { k:'line', t:'Linien-Lauf', d:8, on:1, s:'Versatz und Bildrisse' },
+  { k:'text', t:'Laufschrift', d:8, on:1, s:'Ruckeln' },
+  { k:'full', t:'Vollfarben', d:12, on:1, s:'Tote Pixel, Farbunterschiede' },
+  { k:'grad', t:'Verlauf', d:7, on:1, s:'Stufen und Flackern' },
+  { k:'tun', t:'Sternentunnel', d:7, on:1, show:1, s:'Showteil' },
+  { k:'wave', t:'Farbwellen', d:7, on:1, show:1, s:'Showteil' },
+  { k:'cube', t:'LED-Würfel', d:9, on:1, show:1, s:'Showteil' },
+  { k:'glit', t:'Gold-Glitzer', d:8, on:0, show:1, s:'Showteil' },
+  { k:'fire', t:'Feuerwerk', d:9, on:0, show:1, s:'Showteil' },
+  { k:'own', t:'Eigene Datei', d:10, on:0, show:1, own:1, s:'Bild oder Video wählen' },
+];
+const DRAW = {
+  bg(x, frei) {
+    const { g, p, W, H, mw, mh } = x; g.fillStyle = '#07090e'; g.fillRect(0, 0, W, H);
+    if (frei) return; g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = Math.max(1, x.sc);
+    for (let r = 0; r < p.rows; r++) for (let c = 0; c < p.cols; c++) if (has(p, r, c)) g.strokeRect(c * mw + .5, r * mh + .5, mw - 1, mh - 1);
+  },
+  mod(x) {
+    const { g, P, mw, mh, u } = x; DRAW.bg(x);
+    const all = P.groups.flatMap((gr, i) => gr.seq.map(([r, c], j) => [r, c, i, j])), cur = clamp(u / .85) * all.length;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    all.forEach(([r, c, i, j], k) => {
+      if (k > cur) return; const a = clamp(1 - (cur - k) / 2.5), col = PAL[i % PAL.length], X = c * mw, Y = r * mh;
+      g.globalAlpha = .62; g.fillStyle = col; g.fillRect(X, Y, mw, mh);
+      g.globalAlpha = a * .75; g.fillStyle = '#fff'; g.fillRect(X, Y, mw, mh); g.globalAlpha = 1;
+      g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = Math.max(1, x.sc); g.strokeRect(X + .5, Y + .5, mw - 1, mh - 1);
+      const s = Math.min(mw, mh); g.fillStyle = '#fff'; g.font = x.F(700, s * .34); g.fillText(j + 1, X + mw / 2, Y + mh * .46); g.font = x.F(600, s * .13); g.fillText('Port ' + (i + 1), X + mw / 2, Y + mh * .76);
+    });
+  },
+  line(x) {
+    const { g, W, H, f, sc } = x; DRAW.bg(x);
+    // ganze Pixel pro Bild, damit die Bewegung wirklich gleichmäßig ist
+    const go = L => { const n = Math.round(x.fps * x.d / 2), st = Math.max(1, Math.round(L / n)); return f * st % L; };
+    const px = go(x.P.W) * sc, py = go(x.P.H) * sc, w = Math.max(2, 6 * sc);
+    g.fillStyle = 'rgba(255,59,78,.25)'; g.fillRect(px - w * 6, 0, w * 6, H); g.fillStyle = 'rgba(61,139,255,.25)'; g.fillRect(0, py - w * 6, W, w * 6);
+    g.fillStyle = '#fff'; g.fillRect(px, 0, w, H); g.fillRect(0, py, W, w); x.count();
+  },
+  text(x) {
+    const { g, W, H, f, sc, P, p } = x; DRAW.bg(x);
+    const s = Math.min(H * .24, W * .12), t = `LED-WAND · ${P.W} × ${P.H} · ${p.fps} Hz · `; g.font = x.F(700, s); g.textAlign = 'left'; g.textBaseline = 'middle';
+    const tw = Math.ceil(g.measureText(t).width / sc), st = Math.max(2, Math.round(P.W / (x.fps * 4)));
+    g.fillStyle = '#fff'; for (let X = -(f * st % tw); X < P.W; X += tw) g.fillText(t, X * sc, H * .4);
+    const R = Math.min(H * .1, W * .06), span = Math.max(1, P.W - 2 * R / sc), q = f * st % (2 * span), X = (q > span ? 2 * span - q : q) * sc + R;
+    g.fillStyle = '#ffb020'; g.beginPath(); g.arc(X, H * .76, R, 0, TAU); g.fill(); x.count();
+  },
+  full(x) {
+    const w = vid.white, i = Math.min(3, Math.floor(x.u * 4)); x.g.fillStyle = ['#f00', '#0f0', '#00f', `rgb(${w},${w},${w})`][i]; x.g.fillRect(0, 0, x.W, x.H);
+  },
+  grad(x) {
+    const { g, W, H, u } = x, l = Math.round(vid.white * (u < .8 ? u / .8 : 1)); g.fillStyle = `rgb(${l},${l},${l})`; g.fillRect(0, 0, W, H * .5);
+    const m = g.createLinearGradient(0, 0, W, 0), top = Math.round(mix(40, vid.white, u)); m.addColorStop(0, '#000'); m.addColorStop(1, `rgb(${top},${top},${top})`); g.fillStyle = m; g.fillRect(0, H * .5, W, H * .5 + 1);
+  },
+  tun(x) {
+    const { g, W, H, t } = x; g.fillStyle = '#03040a'; g.fillRect(0, 0, W, H);
+    const cx = W / 2, cy = H / 2, R = Math.hypot(cx, cy), rd = rng(7), cols = ['#ffffff', '#8fb8ff', '#ff8fa0', '#c9a0ff'];
+    const gl = g.createRadialGradient(cx, cy, 0, cx, cy, R * .5); gl.addColorStop(0, 'rgba(120,90,255,.35)'); gl.addColorStop(1, 'rgba(120,90,255,0)'); g.fillStyle = gl; g.fillRect(0, 0, W, H);
+    g.lineCap = 'round';
+    for (let i = 0; i < 520; i++) {
+      const a = rd() * TAU, r = .08 + rd() * .9, z0 = rd(), c = cols[i % 4]; const z = 1 - (z0 + t * .55) % 1, zz = Math.min(1, z + .035), k = d => r * R * .16 / (d + .04);
+      const A = a + t * .12, r1 = k(z), r2 = k(zz); if (r2 > R * 1.1) continue;
+      g.globalAlpha = clamp((1 - z) * 1.6); g.strokeStyle = c; g.lineWidth = Math.max(1, (1 - z) * (1 - z) * Math.min(W, H) * .009);
+      g.beginPath(); g.moveTo(cx + Math.cos(A) * r2, cy + Math.sin(A) * r2); g.lineTo(cx + Math.cos(A) * r1, cy + Math.sin(A) * r1); g.stroke();
+    }
+    g.globalAlpha = 1;
+  },
+  wave(x) {
+    const { g, W, H, t } = x, a = W / H, h = Math.max(8, Math.round(Math.sqrt(7000 / a))), w = Math.max(8, Math.round(h * a)), c = vid.low; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    const q = c.getContext('2d'), im = q.createImageData(w, h), d = im.data;
+    for (let y = 0, i = 0; y < h; y++) for (let X = 0; X < w; X++, i += 4) {
+      const px = X / h * 3, py = y / h * 3, b = Math.sin(px * 1.3 + t * .9 + Math.sin(py * 1.7 - t * .7) * 1.4), e = Math.sin(py * 1.9 - t * .8 + Math.sin(px * 1.1 + t * .6) * 1.6), m = Math.sin((px + py) * .9 + b * 1.2 + e + t * .5);
+      const l = .55 + .45 * Math.sin(b * 2 + m * 2);
+      d[i] = 235 * l * clamp(.5 + .6 * b); d[i + 1] = 150 * l * clamp(.35 + .6 * m * e); d[i + 2] = 255 * l * clamp(.55 - .5 * b + .3 * e); d[i + 3] = 255;
+    }
+    q.putImageData(im, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, w, h, 0, 0, W, H);
+  },
+  cube(x) {
+    const { g, p, P, W, H, mw, mh, u, t } = x; g.fillStyle = '#05070c'; g.fillRect(0, 0, W, H);
+    const mods = []; for (let r = 0; r < p.rows; r++) for (let c = 0; c < p.cols; c++) if (has(p, r, c)) mods.push([r, c]);
+    const n = mods.length, k = Math.max(2, Math.ceil(Math.sqrt(n / 6))), S = Math.min(W, H) * .52, e = S / k, D = Math.max(W, H) * 1.5;
+    const ry = t * .9, rx = .5 + Math.sin(t * .6) * .25, cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx);
+    const rot = ([a, b, c]) => { const X = a * cy + c * sy, Z = -a * sy + c * cy; return [X, b * cx - Z * sx, b * sx + Z * cx]; };
+    const FACE = [[[1,0,0],[0,1,0],[0,0,-1]], [[-1,0,0],[0,1,0],[0,0,1]], [[0,0,1],[0,1,0],[1,0,0]], [[0,0,-1],[0,1,0],[-1,0,0]], [[1,0,0],[0,0,1],[0,-1,0]], [[1,0,0],[0,0,-1],[0,1,0]]];
+    const unit = v => { const l = Math.hypot(...v) || 1; return v.map(q => q / l); }, grow = ease(clamp(u / .1)), quads = [];
+    for (let i = 0; i < 6 * k * k; i++) {
+      const [r, c] = mods[i % n], [U, V2, N] = FACE[Math.floor(i / k / k)].map(rot), a = (i % k - (k - 1) / 2) * e * grow, b = (Math.floor(i / k) % k - (k - 1) / 2) * e * grow;
+      const q = ease(clamp((u - .38 - (c / p.cols) * .12) / .26)), fly = Math.sin(q * Math.PI) * S * .35;
+      const from = [0, 1, 2].map(j => U[j] * a + V2[j] * b + N[j] * (S / 2 * grow + fly)), to = [(c + .5) * mw - W / 2, (r + .5) * mh - H / 2, 0], o = from.map((v, j) => mix(v, to[j], q));
+      const uu = unit([mix(U[0], 1, q) + .001, mix(U[1], 0, q) + Math.sin(q * Math.PI) * .2, mix(U[2], 0, q)]); let vv = [mix(V2[0], 0, q), mix(V2[1], 1, q) + .001, mix(V2[2], 0, q)];
+      const dot = vv[0] * uu[0] + vv[1] * uu[1] + vv[2] * uu[2]; vv = unit(vv.map((v, j) => v - dot * uu[j]));
+      const hw = mix(e * grow, mw, q) / 2 * .97, hh = mix(e * grow, mh, q) / 2 * .97, nz = Math.abs(uu[0] * vv[1] - uu[1] * vv[0]);
+      const pt = (s1, s2) => { const X = o[0] + uu[0] * hw * s1 + vv[0] * hh * s2, Y = o[1] + uu[1] * hw * s1 + vv[1] * hh * s2, Z = o[2] + uu[2] * hw * s1 + vv[2] * hh * s2, f = D / (D + Z); return [W / 2 + X * f, H / 2 + Y * f]; };
+      quads.push({ z: o[2], q: [pt(-1, -1), pt(1, -1), pt(1, 1), pt(-1, 1)], h: (c + .5) / p.cols, l: .35 + .65 * nz, v: r / p.rows });
+    }
+    quads.sort((a, b) => b.z - a.z);
+    const A = [255, 59, 78], B = [184, 77, 255], C = [61, 139, 255], sweep = (u - .74) / .2;
+    quads.forEach(o => {
+      const s = o.h < .5 ? A.map((v, j) => mix(v, B[j], o.h * 2)) : B.map((v, j) => mix(v, C[j], o.h * 2 - 1)), hi = clamp(1 - Math.abs(o.h + o.v * .25 - sweep * 1.4) * 6) * 110;
+      g.fillStyle = `rgb(${s.map(v => Math.round(Math.min(255, v * o.l * .85 + hi))).join()})`; g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = Math.max(1, 2 * x.sc);
+      g.beginPath(); o.q.forEach(([X, Y], j) => j ? g.lineTo(X, Y) : g.moveTo(X, Y)); g.closePath(); g.fill(); g.stroke();
+    });
+    const a = ease(clamp((u - .78) / .08));
+    if (a) { const s = Math.min(H * .22, W * .11); g.globalAlpha = a; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = s * .3;
+      g.font = x.F(700, s); g.fillText(`${de(p.cols * p.cw / 100)} × ${de(p.rows * p.ch / 100)} m`, W / 2, H / 2 - s * .3); g.font = x.F(600, s * .42); g.fillText(`${P.W} × ${P.H}`, W / 2, H / 2 + s * .55); g.shadowBlur = 0; g.globalAlpha = 1; }
+  },
+  glit(x) {
+    const { g, W, H, t } = x, m = g.createLinearGradient(0, 0, 0, H); m.addColorStop(0, '#0a0603'); m.addColorStop(1, '#2a1805'); g.fillStyle = m; g.fillRect(0, 0, W, H);
+    if (!vid.dot) { const c = vid.dot = document.createElement('canvas'); c.width = c.height = 128; const q = c.getContext('2d'), r = q.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,236,190,1)'); r.addColorStop(.25, 'rgba(255,196,96,.55)'); r.addColorStop(1, 'rgba(255,150,30,0)'); q.fillStyle = r; q.fillRect(0, 0, 128, 128); }
+    const rd = rng(21), U = Math.min(W, H); g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 260; i++) {
+      const a = rd(), b = rd(), v = .02 + rd() * .06, ph = rd() * TAU, big = rd() < .15, s = U * (big ? .12 + rd() * .16 : .012 + rd() * .035), X = (a + Math.sin(t * .3 + ph) * .015) * W, Y = ((b - t * v) % 1 + 1) % 1 * (H + s * 2) - s;
+      g.globalAlpha = (big ? .16 : .9) * (.45 + .55 * Math.sin(t * (1.2 + rd() * 2.2) + ph)); if (g.globalAlpha > 0) g.drawImage(vid.dot, X - s, Y - s, s * 2, s * 2);
+    }
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  },
+  fire(x) {
+    const { g, W, H, t } = x, m = g.createLinearGradient(0, 0, 0, H); m.addColorStop(0, '#04061a'); m.addColorStop(1, '#251a45'); g.fillStyle = m; g.fillRect(0, 0, W, H);
+    const rd = rng(5), U = Math.min(W, H), hue = [[255, 90, 90], [255, 200, 90], [110, 190, 255], [200, 120, 255], [120, 255, 170]]; g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 30; i++) {
+      const t0 = i * .27 - .8 + rd() * .3, X = (.08 + rd() * .84) * W, Y = (.12 + rd() * .38) * H, col = hue[i % 5], sz = U * (.2 + rd() * .22), s = rng(100 + i), a = t - t0;
+      if (a < 0 || a > 2.4) continue;
+      if (a < .5) { const q = a / .5; g.fillStyle = 'rgba(255,230,180,.9)'; g.beginPath(); g.arc(X, mix(H * .8, Y, 1 - (1 - q) ** 2), Math.max(1, U * .005), 0, TAU); g.fill(); continue; }
+      const b = a - .5, ex = 1 - Math.exp(-b * 3), fade = clamp(1 - b / 1.8), fl = clamp(1 - b * 6); if (fl) { g.fillStyle = `rgba(${col},${fl * .25})`; g.fillRect(0, 0, W, H); }
+      g.lineWidth = Math.max(1, U * .005); g.lineCap = 'round';
+      for (let j = 0; j < 90; j++) { const an = s() * TAU, rr = sz * (.35 + .65 * Math.sqrt(s())), at = e => [X + Math.cos(an) * rr * e, Y + Math.sin(an) * rr * e + b * b * U * .05], A = at(ex), B = at(1 - Math.exp(-Math.max(0, b - .07) * 3)); g.strokeStyle = `rgba(${col},${fade * (.5 + .5 * s())})`; g.beginPath(); g.moveTo(...B); g.lineTo(...A); g.stroke(); }
+    }
+    g.globalCompositeOperation = 'source-over';
+    const b = rng(9); for (let X = 0; X < W;) { const w = U * (.07 + b() * .1), h = H * (.12 + b() * .26), c = U * .018; g.fillStyle = '#070a14'; g.fillRect(X, H - h, w + 1, h); for (let y = H - h + c; y < H - c; y += c * 1.9) for (let q = X + c; q < X + w - c; q += c * 1.7) { const on = b(); if (on > .55) { g.fillStyle = on > .9 && Math.sin(t * 2 + on * 90) > .7 ? '#3a3420' : on > .75 ? '#ffd27a' : '#b98d4a'; g.fillRect(q, y, c * .8, c); } } X += w; }
+  },
+  own(x) {
+    const { g, W, H } = x, m = vid.own; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); if (!m) return;
+    const w = m.videoWidth || m.naturalWidth, h = m.videoHeight || m.naturalHeight; if (!w || !h) return; const s = Math[vid.fit === 'in' ? 'min' : 'max'](W / w, H / h); g.imageSmoothingQuality = 'high'; g.drawImage(m, (W - w * s) / 2, (H - h * s) / 2, w * s, h * s);
+  },
+};
+const vParts = () => vid.solo ? PARTS.filter(a => a.k === vid.solo) : PARTS.filter(a => a.on && (!a.own || vid.own));
+const vLen = l => l.reduce((s, a) => s + a.d, 0);
+function vAt(list, t) { for (const a of list) { if (t < a.d - 1e-6) return [a, t]; t -= a.d; } return [list[list.length - 1], 0]; }
+function vFrame(g, W, H, frame, list) {
+  const { p, P } = last, fps = p.fps, [a, lt] = vAt(list, frame / fps), sc = W / P.W, f = Math.round(lt * fps);
+  const x = { g, p, P, W, H, sc, mw: p.mw * sc, mh: p.mh * sc, fps, f, t: lt, d: a.d, u: lt / a.d, F: (w, s) => `${w} ${Math.max(6, s)}px "Space Grotesk", Inter, sans-serif`,
+    count() { // Bildzähler auf dem letzten Modul unten rechts
+      let r = p.rows - 1, c = p.cols - 1; if (p.mods) { while (![...Array(p.cols).keys()].some(q => has(p, r, q))) r--; while (!has(p, r, c)) c--; }
+      const s = Math.min(this.mw, this.mh), X = (c + .5) * this.mw, Y = (r + .5) * this.mh; g.fillStyle = 'rgba(0,0,0,.82)'; g.fillRect(X - s * .44, Y - s * .3, s * .88, s * .6); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = `700 ${Math.max(6, s * .26)}px "JetBrains Mono", monospace`; g.fillText(String(frame).padStart(4, '0'), X, Y - s * .06); g.fillStyle = '#2fd18a'; g.fillRect(X - s * .36, Y + s * .16, s * .72 * ((f % fps) + 1) / fps, s * .06); } };
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; DRAW[a.k](x);
+  if (a.show && !a.own) { const k = 1 - clamp(Math.min(lt, a.d - lt) / .35); if (k > 0) { g.fillStyle = `rgba(0,0,0,${k})`; g.fillRect(0, 0, W, H); } }
+  if (p.mods) gaps(g, p, x.mw, x.mh, '#000', 0);
+  return a;
+}
+function vSize() { // im Vollbild echte Pixel, sonst kleine Vorschau
+  if (!last) return; const { P } = last, full = document.fullscreenElement === $('tvwrap'), sc = full ? 1 : Math.min(1, 1280 / P.W, 900 / P.H), c = $('tv'); const w = Math.round(P.W * sc), h = Math.round(P.H * sc);
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } fitFull(c, full);
+}
+function vPaint() {
+  const list = vParts(); if (!last || !list.length) return; vSize(); const L = vLen(list) * last.p.fps; vid.f %= L; const a = vFrame($('tv').getContext('2d'), $('tv').width, $('tv').height, Math.floor(vid.f), list);
+  if (vid.own?.play) { if (a.own && vid.play) { if (vid.own.paused) { vid.own.currentTime = vAt(list, vid.f / last.p.fps)[1]; vid.own.play().catch(() => {}); } } else if (!vid.own.paused) vid.own.pause(); }
+  if (vid.now !== a.k) { vid.now = a.k; document.querySelectorAll('#vparts [data-vr]').forEach(e => e.classList.toggle('now', e.dataset.vr === a.k)); }
+  $('vbar').style.width = vid.f / L * 100 + '%';
+}
+function vLoop(ts) {
+  if (!vid.play) return; const df = Math.min(30, (ts - (vid.ts || ts)) / 1000 * last.p.fps); vid.ts = ts;
+  // läuft der Bildschirm im gleichen Takt, geht es genau ein Bild pro Durchlauf weiter
+  vid.f += df > .7 && df < 1.4 ? 1 : df; if (vParts().length) vPaint(); requestAnimationFrame(vLoop);
+}
+function vPlay(on) { if (vid.busy) on = false; if (on && !vParts().length) on = false; const was = vid.play; vid.play = on; $('vplay').textContent = on ? 'Pause' : 'Abspielen'; if (on && !was) { vid.ts = 0; requestAnimationFrame(vLoop); } if (!on) vid.own?.pause?.(); }
+function vList() {
+  $('vparts').innerHTML = PARTS.map(a => `<div class="vp${vid.solo === a.k ? ' solo' : ''}" data-vr="${a.k}"><button type="button" class="vck" data-vo="${a.k}" aria-pressed="${!!a.on}" aria-label="${a.t} ins Testvideo aufnehmen"${a.own && !vid.own ? ' disabled' : ''}>✓</button><div><b>${a.t}</b><small>${a.own && vid.own ? esc(vid.name) : a.s} · ${de(a.d, 0)} s</small></div><button type="button" class="vgo" data-vg="${a.k}" aria-label="${a.t} einzeln wiederholen"${a.own && !vid.own ? ' disabled' : ''}>${vid.solo === a.k ? '■' : '▶'}</button></div>`).join('');
+  vid.now = ''; const l = vParts(); $('vsum').textContent = !l.length ? 'Wähle mindestens einen Teil aus.' : vid.solo ? `Nur „${l[0].t}“ in Wiederholung` : `${l.length} Teile · ${de(vLen(l), 0)} s`;
+  $('vsave').disabled = $('vplay').disabled = !l.length && !vid.busy;
+}
+function vRefresh() { if (last && !$('vidpane').hidden && !vid.play && !vid.busy) vPaint(); }
+function vStop() { vPlay(false); }
+
+$('vparts').addEventListener('click', e => {
+  if (vid.busy) return; const o = e.target.closest('[data-vo]'), s = e.target.closest('[data-vg]'); if (!o && !s) return;
+  if (o) { const a = PARTS.find(q => q.k === o.dataset.vo); a.on = !a.on; vid.solo = ''; } else vid.solo = vid.solo === s.dataset.vg ? '' : s.dataset.vg;
+  vid.f = 0; vList(); if (s) vPlay(true); else if (!vParts().length) vPlay(false); vRefresh();
+});
+$('vplay').addEventListener('click', () => vPlay(!vid.play));
+seg('vwseg', 'vw', v => { vid.white = +v; vRefresh(); });
+seg('vfseg', 'vf', v => { vid.fit = v; vRefresh(); });
+seg('bvseg', 'bv', v => { $('imgpane').hidden = v !== 'b'; $('vidpane').hidden = v !== 'v'; if (v === 'v') { vRefresh(); } else { vStop(); drawTest(); } });
+$('vfile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return; vStop(); const url = URL.createObjectURL(f), a = PARTS.find(q => q.own);
+  try {
+    let m; if (f.type.startsWith('video')) { m = document.createElement('video'); m.muted = m.playsInline = m.loop = true; m.preload = 'auto'; m.src = url; await new Promise((ok, no) => { m.onloadeddata = ok; m.onerror = no; m.load(); }); a.d = clamp(Math.floor(m.duration) || 10, 1, 60); }
+    else { m = new Image(); m.src = url; await m.decode(); a.d = 10; }
+    if (vid.url) URL.revokeObjectURL(vid.url); vid.url = url; vid.own = m; vid.name = f.name; a.on = 1; vid.solo = 'own'; vid.f = 0; $('vfseg').hidden = false; $('vnote').textContent = m.duration > 60 ? 'Vom Video werden die ersten 60 Sekunden verwendet.' : ''; vList(); vPaint();
+  } catch { URL.revokeObjectURL(url); $('vnote').textContent = 'Diese Datei kann der Browser nicht öffnen. Am besten klappen JPEG, PNG und MP4.'; }
+});
+if (document.fullscreenEnabled) { $('vfs').hidden = false; $('vfs').addEventListener('click', () => $('tvwrap').requestFullscreen().then(() => vPlay(true)).catch(() => {})); }
+document.addEventListener('fullscreenchange', () => { if (!vid.busy && last && !$('vidpane').hidden) vPaint(); });
+
+/* Video speichern */
+async function vCodec(w, h, fps, bitrate) {
+  if (!('VideoEncoder' in window)) return null;
+  for (const [codec, mux] of [['avc1.640033', 'avc'], ['avc1.640034', 'avc'], ['avc1.64003c', 'avc'], ['avc1.4d0033', 'avc'], ['avc1.4d0034', 'avc'], ['hvc1.1.6.L153.B0', 'hevc'], ['vp09.00.51.08', 'vp9'], ['av01.0.13M.08', 'av1']]) {
+    const c = { codec, width: w, height: h, framerate: fps, bitrate, ...(mux === 'avc' ? { avc: { format: 'avc' } } : {}) };
+    try { if ((await VideoEncoder.isConfigSupported(c)).supported) return { c, mux }; } catch {}
+  }
+  return null;
+}
+const seekOwn = t => new Promise(ok => { const v = vid.own, done = () => { clearTimeout(k); v.removeEventListener('seeked', done); ok(); }, k = setTimeout(done, 1500); v.addEventListener('seeked', done); v.currentTime = Math.min(t, v.duration - .01); });
+async function vExport() {
+  const list = vParts(), { P, p } = last, fps = p.fps, N = Math.round(vLen(list) * fps), W = P.W & ~1, H = P.H & ~1, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d', { alpha: false }), bitrate = Math.round(clamp(W * H * fps * .08, 4e6, 40e6)), name = vid.solo ? `Testvideo ${list[0].t} ${W}x${H}` : `Testvideo ${W}x${H}`, prog = i => $('vsave').textContent = `Abbrechen · ${Math.floor(i / N * 100)} %`;
+  const step = async i => { const [a, t] = vAt(list, i / fps); if (a.own && vid.own.play) await seekOwn(t); vFrame(g, W, H, i, list); };
+  const k = await vCodec(W, H, fps, bitrate);
+  if (k) {
+    const mux = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: k.mux, width: W, height: H, frameRate: fps }, fastStart: 'in-memory' }); let err = null;
+    const enc = new VideoEncoder({ output: (q, m) => mux.addVideoChunk(q, m), error: e => err = e }); enc.configure(k.c);
+    try {
+      for (let i = 0; i < N && !vid.stop; i++) {
+        if (err) throw err; await step(i); const fr = new VideoFrame(c, { timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps) }); enc.encode(fr, { keyFrame: i % fps === 0 }); fr.close();
+        while (enc.encodeQueueSize > 6 && !err) await new Promise(r => setTimeout(r, 4)); if (i % 10 === 0) { prog(i); await new Promise(r => setTimeout(r)); }
+      }
+      if (vid.stop) return null; await enc.flush(); if (err) throw err; mux.finalize();
+    } finally { if (enc.state !== 'closed') enc.close(); }
+    return { b: new Blob([mux.target.buffer], { type: 'video/mp4' }), name: name + '.mp4', note: k.mux === 'avc' ? '' : ' Der Browser hat ein neueres Videoformat verwendet. Spielt OBS es nicht ab, speichere das Video in Chrome oder Edge am Laptop.' };
+  }
+  // Ausweichweg: Aufnahme in Echtzeit
+  const mime = window.MediaRecorder && c.captureStream && ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)); if (!mime) throw new Error('unsupported');
+  await step(0); const rec = new MediaRecorder(c.captureStream(fps), { mimeType: mime, videoBitsPerSecond: bitrate }), parts = []; rec.ondataavailable = e => e.data.size && parts.push(e.data); const end = new Promise((ok, no) => { rec.onstop = ok; rec.onerror = no; }); rec.start(1000);
+  const s = performance.now(); for (let i = 0; i < N && !vid.stop; i = Math.floor((performance.now() - s) / 1000 * fps)) { await step(i); prog(i); await new Promise(r => requestAnimationFrame(r)); } rec.stop(); await end;
+  return vid.stop ? null : { b: new Blob(parts, { type: mime.split(';')[0] }), name: name + (mime.includes('mp4') ? '.mp4' : '.webm'), note: ' Es wurde in Echtzeit aufgenommen, einzelne Bilder können fehlen.' };
+}
+$('vsave').addEventListener('click', async () => {
+  if (vid.busy) { vid.stop = true; return; } if (!last || !vParts().length) return;
+  vStop(); vid.busy = true; vid.stop = false; $('vsave').textContent = 'Abbrechen · 0 %'; $('vnote').textContent = 'Lass die App geöffnet, bis das Video fertig ist.'; document.body.classList.add('vbusy'); let lock; try { lock = await navigator.wakeLock?.request('screen'); } catch {}
+  try { const r = await vExport(); if (r) { saveFile(r.b, r.name); $('vnote').textContent = `Fertig: ${r.name}, ${de(r.b.size / 1048576, 0)} MB.${r.note}`; } else $('vnote').textContent = 'Abgebrochen.'; }
+  catch (e) { console.warn(e); $('vnote').textContent = 'Das Video konnte hier nicht erzeugt werden. Versuche es am Laptop in Chrome oder Edge, oder nutze dort „Vollbild“ ohne Datei.'; }
+  lock?.release?.(); document.body.classList.remove('vbusy'); vid.busy = false; $('vsave').textContent = 'Als Video speichern'; vList(); vRefresh();
+});
+vList();
 const mq = matchMedia('(max-width:980px)');
-const setTab = t => { if (mq.matches) document.body.dataset.tab = t; else delete document.body.dataset.tab; setSeg('tabs', 't', t); if (mq.matches) scrollTo({ top: 0 }); if (t === 'test') drawTest(); if (t === 'wand' && last) drawDia(last.p, last.P); };
+const setTab = t => { if (mq.matches) document.body.dataset.tab = t; else delete document.body.dataset.tab; setSeg('tabs', 't', t); if (mq.matches) scrollTo({ top: 0 }); if (t === 'test') drawTest(); else if (mq.matches) vStop(); if (t === 'wand' && last) drawDia(last.p, last.P); };
 let curTab = 'wand';
 seg('tabs', 't', t => { curTab = t; setTab(t); });
 mq.addEventListener('change', () => setTab(curTab)); setTab(curTab);
