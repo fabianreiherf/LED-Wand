@@ -86,6 +86,17 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 @media(max-width:700px){.custgrid{grid-template-columns:minmax(0,1fr)}}
 .custres{font-size:14px;color:var(--dim);background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;min-height:44px}
 .custres b{font-family:var(--mono)}
+/* Freie Form */
+@media(max-width:760px){#freebtn{grid-column:1/-1}}
+.fgrid{display:grid;gap:2px;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px}
+.fgrid button{border:1px dashed #2b3242;background:none;border-radius:4px;padding:0;min-width:0;-webkit-tap-highlight-color:transparent}
+.fgrid button[aria-pressed=true]{border:1px solid #6ea8ff;background:linear-gradient(135deg,#3d8bff,#2a63c4)}
+.fstart{display:flex;flex-wrap:wrap;gap:8px}
+#toposeg{max-width:420px}
+.leermsg{display:none;color:var(--dim)}
+.leer .leermsg{display:block}
+.leer .layout>section,.leer #cards,.leer #tbwrap,.leer .tbbar,.leer #tbhint,.leer .prog,.leer .sechead .btn{display:none!important}
+#dia .jump{stroke:#fff;stroke-dasharray:2 5;stroke-linecap:round}
 /* Hauptlayout */
 .layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:22px;padding:22px 0 10px;align-items:start}
 @media(max-width:980px){.layout{grid-template-columns:minmax(0,1fr)}}
@@ -229,6 +240,7 @@ footer{padding:36px 0 calc(30px + env(safe-area-inset-bottom));color:var(--faint
       <button type="button" class="chip" data-q="9,5"><span>4,5 × 2,5 m</span><small>2304 × 1280</small></button>
       <button type="button" class="chip" data-q="7,4"><span>3,5 × 2 m</span><small>1792 × 1024</small></button>
       <button type="button" class="chip" id="cust" aria-expanded="false" aria-controls="custpanel"><span>Benutzerdefiniert</span><small>eigene Größe</small></button>
+      <button type="button" class="chip" id="freebtn" aria-expanded="false" aria-controls="freepanel"><span>Freie Form</span><small>Module antippen</small></button>
     </nav>
   </div>
 </header>
@@ -254,10 +266,33 @@ footer{padding:36px 0 calc(30px + env(safe-area-inset-bottom));color:var(--faint
     <div class="custres" id="custres"></div>
   </div>
 </section>
+<section class="panel custp" id="freepanel" data-tab="wand" hidden>
+  <div class="custhead">
+    <h2>Freie Form</h2>
+    <button type="button" class="btn" id="fundo" disabled>Rückgängig</button>
+  </div>
+  <p class="muted" style="margin:0 0 10px">Antippen setzt oder entfernt ein Modul, Wischen mehrere. Ansicht von vorne.</p>
+  <div class="fgrid" id="fgrid"></div>
+  <div class="custres" id="fres" style="margin-top:12px"></div>
+  <span class="lbl">Neu beginnen mit</span>
+  <div class="fstart" id="fstart">
+    <button type="button" class="btn" data-fs="0,0">Leer</button>
+    <button type="button" class="btn" data-fs="5.5,3">5,5 × 3 m</button>
+    <button type="button" class="btn" data-fs="4.5,2.5">4,5 × 2,5 m</button>
+    <button type="button" class="btn" data-fs="3.5,2">3,5 × 2 m</button>
+  </div>
+  <span class="lbl">Port-Berechnung</span>
+  <div class="seg" id="toposeg">
+    <button type="button" data-topo="0" aria-pressed="true">Lücken zählen mit</button>
+    <button type="button" data-topo="1" aria-pressed="false">Free Topology</button>
+  </div>
+  <p class="muted" style="margin:7px 0 0">„Free Topology“ nur wählen, wenn die Empfangskarten in den Modulen es unterstützen. Überstehende oder frei hängende Module brauchen eine eigene, geprüfte Befestigung.</p>
+</section>
 <div class="layout" data-tab="wand">
   <aside class="panel" data-tab="set">
     <form id="f" autocomplete="off">
       <div class="ptitle">Aufbau</div>
+      <input type="hidden" id="fm" value=""><input type="hidden" id="topo" value="0">
       <fieldset class="grp">
         <legend>Modulgröße in cm (Breite × Höhe)</legend>
         <div class="pair"><input id="cw" type="number" inputmode="decimal" min="1" step="0.1" value="50" aria-label="Modulbreite in cm"><i>×</i><input id="ch" type="number" inputmode="decimal" min="1" step="0.1" value="50" aria-label="Modulhöhe in cm"></div>
@@ -367,17 +402,20 @@ footer{padding:36px 0 calc(30px + env(safe-area-inset-bottom));color:var(--faint
     <button type="button" class="btn" id="reset">Zurücksetzen</button>
     <button type="button" class="btn" id="copy">Checkliste kopieren</button>
   </div>
+  <p class="leermsg">Noch keine Module gesetzt. Tippe unter „Wand“ in der freien Form Module an.</p>
   <div class="steps" id="cards"></div>
 </section>
 
 <section class="sec" data-tab="test">
   <div class="sechead"><h2>Testbild</h2></div>
+  <p class="leermsg">Noch keine Module gesetzt. Tippe unter „Wand“ in der freien Form Module an.</p>
   <div class="tbwrap" id="tbwrap"><canvas id="tb"></canvas></div>
   <div class="tbbar">
     <div class="seg" id="tbseg">
       <button type="button" data-tb="mod" aria-pressed="true">Module</button>
       <button type="button" data-tb="geo" aria-pressed="false">Geometrie</button>
       <button type="button" data-tb="col" aria-pressed="false">Farben</button>
+      <button type="button" data-tb="mask" id="tbmask" aria-pressed="false" hidden>OBS-Maske</button>
     </div>
     <button type="button" class="btn pri" id="dl">Als JPEG speichern</button>
     <button type="button" class="btn" id="fs" hidden>Vollbild</button>
@@ -407,10 +445,118 @@ let last = null, view = 'front', selPort = -1, selMod = null, tbMode = 'mod';
 
 function read() {
   const n = id => Math.max(0, parseFloat($(id).value) || 0);
-  return { cols: Math.round(n('cols')), rows: Math.round(n('rows')), mw: Math.round(n('mw')), mh: Math.round(n('mh')),
+  const q = { cols: Math.round(n('cols')), rows: Math.round(n('rows')), mw: Math.round(n('mw')), mh: Math.round(n('mh')),
     cw: n('cw'), ch: n('ch'), ctl: $('ctl').value, fps: +$('fps').value,
     wbase: n('wpm') || 121, wpm: Math.round((n('wpm') || 121) * Math.round(n('mw')) * Math.round(n('mh')) / 65536 * 10) / 10, conn: $('conn').value, chainA: n('chainA') || 16, pres: +$('pres').value || 80,
-    ports: Math.round(n('ports')) || 1, cap: Math.round(n('cap')) || 650000, load: +$('load').value || 100, minh: Math.round(n('minh')) || 0, way: $('way').value };
+    ports: Math.round(n('ports')) || 1, cap: Math.round(n('cap')) || 650000, load: +$('load').value || 100, minh: Math.round(n('minh')) || 0, way: $('way').value, topo: $('topo').value === '1' };
+  q.n = q.cols * q.rows;
+  if ($('fm').value) {
+    // Freie Form: umschließendes Rechteck bestimmen, Plätze relativ dazu
+    const g = fmGrid($('fm').value), on = [];
+    g.forEach((row, r) => row.forEach((v, c) => { if (v) on.push([r, c]); }));
+    q.isFree = true; q.n = on.length;
+    if (on.length) {
+      const r0 = Math.min(...on.map(a => a[0])), c0 = Math.min(...on.map(a => a[1]));
+      q.rows = Math.max(...on.map(a => a[0])) - r0 + 1; q.cols = Math.max(...on.map(a => a[1])) - c0 + 1;
+      if (on.length < q.rows * q.cols) q.mods = new Set(on.map(([r, c]) => (r - r0) + ',' + (c - c0)));
+    }
+  }
+  return q;
+}
+const fmGrid = t => t.split('/').map(r => [...r].map(v => v === '1'));
+const has = (p, r, c) => !p.mods || p.mods.has(r + ',' + c);
+
+/* ---------- Planung für freie Formen ---------- */
+const bbox = a => { let r0 = 1e9, r1 = -1, c0 = 1e9, c1 = -1; a.forEach(([r, c]) => { r0 = Math.min(r0, r); r1 = Math.max(r1, r); c0 = Math.min(c0, c); c1 = Math.max(c1, c); }); return { r0, r1, c0, c1, n: (r1 - r0 + 1) * (c1 - c0 + 1) }; };
+const cellDist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+// Sprünge: Kabel, das nicht zum direkten Nachbarmodul geht
+const jumpsOf = (seq, p) => seq.slice(1).map((b, i) => [seq[i], b, i + 1]).filter(([a, b]) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) > 1)
+  .map(([a, b, i]) => ({ a, b, i, m: Math.hypot((a[0] - b[0]) * p.ch, (a[1] - b[1]) * p.cw) / 100 }));
+function comps(p) {
+  const left = new Set(p.mods), out = [];
+  for (const k of [...p.mods].map(x => x.split(',').map(Number)).sort((a, b) => a[0] - b[0] || a[1] - b[1])) {
+    if (!left.has(k.join())) continue;
+    const st = [k], a = []; left.delete(k.join());
+    while (st.length) { const [r, c] = st.pop(); a.push([r, c]); [[r, c + 1], [r + 1, c], [r, c - 1], [r - 1, c]].forEach(x => { if (left.delete(x.join())) st.push(x); }); }
+    out.push(a.sort((x, y) => x[0] - y[0] || x[1] - y[1]));
+  }
+  return out;
+}
+// Zusammenhängende Schlangenlinien, immer links oben beginnend
+function walk(cells, max, fits) {
+  const pool = new Set(cells.map(x => x.join())), out = [], free = (r, c) => pool.has(r + ',' + c);
+  for (const s0 of [...cells].sort((a, b) => a[0] - b[0] || a[1] - b[1])) {
+    if (!free(...s0)) continue;
+    const seq = [s0]; pool.delete(s0.join()); let dir = 1;
+    while (seq.length < max) {
+      const [r, c] = seq[seq.length - 1];
+      const nx = [[r, c + dir], [r + 1, c], [r, c - dir], [r - 1, c]].findIndex(x => free(...x) && fits([...seq, x]));
+      if (nx < 0) break;
+      const x = [[r, c + dir], [r + 1, c], [r, c - dir], [r - 1, c]][nx];
+      if (nx === 1 || nx === 3) {
+        const L = free(x[0], c - 1), R = free(x[0], c + 1);
+        if (L && R) break; // neue Reihe ist breiter: lieber links neu beginnen
+        dir = L ? -1 : R ? 1 : -dir;
+      } else if (nx === 2) dir = -dir;
+      seq.push(x); pool.delete(x.join());
+    }
+    out.push(seq);
+  }
+  return out;
+}
+// Reststücke verbinden: direkt benachbarte immer, weiter entfernte nur, wenn sonst Anschlüsse fehlen
+function merge(gs, max, fits, limit) {
+  while (gs.length <= 150) {
+    let best = null;
+    for (let i = 0; i < gs.length; i++) for (let j = 0; j < gs.length; j++) {
+      if (i === j || gs[i].length + gs[j].length > max) continue;
+      for (const rev of [0, 1]) {
+        const b = rev ? [...gs[j]].reverse() : gs[j], d = cellDist(gs[i][gs[i].length - 1], b[0]);
+        if (d > 1.5 && gs.length <= limit) continue;
+        if (best && d + rev * .1 >= best.d) continue;
+        const seq = [...gs[i], ...b]; if (fits(seq)) best = { d: d + rev * .1, i, j, seq };
+      }
+    }
+    if (!best) break;
+    gs = gs.filter((_, k) => k !== best.i && k !== best.j).concat([best.seq]);
+  }
+  return gs;
+}
+const byStart = (a, b) => a[0][0] - b[0][0] || a[0][1] - b[0][1];
+function freeSignal(p, maxN) {
+  const fits = p.topo ? () => true : a => bbox(a).n <= maxN, all = comps(p).flat();
+  // Volle Port-Längen von links nach rechts, Reststücke danach als Schlange
+  const full = [], rest = [];
+  for (let r = 0; r < p.rows; r++) {
+    let run = [];
+    for (let c = 0; c <= p.cols; c++) {
+      if (c < p.cols && has(p, r, c)) { run.push([r, c]); continue; }
+      while (run.length >= maxN) full.push(run.splice(0, maxN));
+      rest.push(...run); run = [];
+    }
+  }
+  const A = merge([...full, ...walk(rest, maxN, fits)], maxN, fits, p.ports);
+  if (A.length <= p.ports) return A.sort(byStart);
+  const B = merge(walk(all, maxN, fits), maxN, fits, p.ports);
+  return (B.length < A.length ? B : A).sort(byStart);
+}
+function freePower(p, maxPer) {
+  // Reihe für Reihe von oben, möglichst gleichmäßig auf die Ketten verteilt
+  const cs = comps(p), units = [];
+  cs.forEach(a => { for (let r = a[0][0]; r <= a[a.length - 1][0]; r++) { const row = a.filter(x => x[0] === r), k = Math.ceil(row.length / maxPer), w = Math.ceil(row.length / k); for (let i = 0; i < row.length; i += w) units.push({ cells: row.slice(i, i + w), part: k > 1 }); } });
+  const pack = lim => { const o = []; let cur = null, n = 0; units.forEach(u => { if (!cur || u.part || cur.part || n + u.cells.length > lim) { cur = [u]; cur.part = u.part; o.push(cur); n = 0; } else cur.push(u); n += u.cells.length; }); return o; };
+  const K = pack(maxPer).length, big = Math.max(...units.map(u => u.cells.length)); let lim = maxPer;
+  while (lim > big && pack(lim - 1).length === K) lim--;
+  const A = pack(lim).map(us => us.reduce((seq, u) => {
+    if (!seq.length) return [...u.cells];
+    const e = seq[seq.length - 1], f = u.cells[0], l = u.cells[u.cells.length - 1];
+    return seq.concat(cellDist(e, l) < cellDist(e, f) ? [...u.cells].reverse() : u.cells);
+  }, []));
+  const len = g => g.reduce((s, q) => s + jumpsOf(q, p).filter(j => cellDist(j.a, j.b) > 1.5).reduce((x, j) => x + j.m, 0), 0);
+  // Ganze Reihen haben Vorrang; nur bei Löchern innerhalb einer Reihe lohnt sich ein anderer Weg
+  if (!A.some(q => jumpsOf(q, p).some(j => j.a[0] === j.b[0]))) return A;
+  const yes = () => true, B = merge(walk(cs.flat(), maxPer, yes), maxPer, yes, A.length).sort(byStart);
+  return B.length <= A.length && len(B) < len(A) ? B : A;
 }
 
 function plan(p) {
@@ -423,6 +569,9 @@ function plan(p) {
   if (maxN < 1) {
     mode = 'none';
     msgs.push(['warn', 'Schon ein einzelnes Modul hat mehr Pixel, als ein Port schafft.']);
+  } else if (p.mods) {
+    mode = 'free';
+    groups = freeSignal(p, maxN).map(seq => ({ seq, n: seq.length }));
   } else if (p.cols <= maxN) {
     mode = 'rows';
     const per = Math.max(1, Math.floor(maxN / p.cols));
@@ -446,11 +595,12 @@ function plan(p) {
       }
     }
   }
+  groups.forEach(g => { g.px = (p.mods && !p.topo ? bbox(g.seq).n : g.n) * mpx; g.jumps = jumpsOf(g.seq, p); });
   const portsUsed = groups.length, total = W * H;
-  if (portsUsed > p.ports) msgs.push(['warn', `Es werden ${portsUsed} Ports gebraucht, der Controller hat ${p.ports}.`]);
+  if (portsUsed > p.ports) msgs.push(['warn', `Es werden ${portsUsed} Ports gebraucht, der Controller hat ${p.ports}.${p.mods && !p.topo && maxN > 0 && freeSignal({ ...p, topo: true }, maxN).length <= p.ports ? ' Mit „Free Topology“ würde es reichen, falls deine Empfangskarten das unterstützen.' : ''}`]);
   const c = CTL[p.ctl];
   if (c) {
-    if (total > c.total) msgs.push(['warn', `${fmt(total)} Pixel sind mehr als die ${fmt(c.total)} Pixel, die der ${c.name} laden kann.`]);
+    if (total > c.total) msgs.push(['warn', `${fmt(total)} Pixel${p.mods ? ' (umschließendes Rechteck samt Lücken)' : ''} sind mehr als die ${fmt(c.total)} Pixel, die der ${c.name} laden kann.`]);
     if (W > c.maxW || H > c.maxH) msgs.push(['warn', `Größer als die maximale Ausgabe des ${c.name} (${fmt(c.maxW)} × ${fmt(c.maxH)}).`]);
   }
   // Eingang
@@ -472,6 +622,11 @@ function plan(p) {
     else if (std) msgs.push(['ok', '<span><b>Echtes 16:9</b> – Standardauflösung, nichts Besonderes am Eingang einzustellen.</span>']);
     else msgs.push(['ok', `<span><b>Kein 16:9</b> – benutzerdefinierter Eingang ${fmt(inW)} × ${fmt(inH)} @ ${p.fps} Hz.</span>`]);
   }
+  if (p.mods) {
+    const parts = comps(p).length, js = groups.flatMap(g => g.jumps);
+    msgs.push(['ok', `<span><b>Freie Form:</b> ${p.n} Module in einem Rechteck von ${fmt(W)} × ${fmt(H)} px. Inhalte in dieser Größe anlegen. Wo kein Modul hängt, ist das Bild nicht zu sehen.${parts > 1 ? ` Die Wand besteht aus <b>${parts} getrennten Teilen</b>.` : ''}</span>`]);
+    if (js.length) msgs.push(['warn', `<span><b>${js.length} längere${js.length > 1 ? '' : 's'} Signalkabel</b> nötig (weiß gepunktet im Plan), größter Abstand von Modulmitte zu Modulmitte ca. <b>${de(Math.max(...js.map(j => j.m)), 1)} m</b>. Plane Reserve ein.</span>`]);
+  }
   return { W, H, total, groups, mode, portsUsed, input, msgs, near, std: !!std, dev, maxN, pw: power(p) };
 }
 
@@ -482,7 +637,12 @@ function power(p) {
   const maxPer = Math.max(1, Math.floor(cA * res * V / p.wpm)), chains = [];
   // Reihenweise: oben anfangen, ganze Reihen pro Kette (Schlange), damit jede Reihe beim Aufbau direkt fertig ist.
   const k = Math.floor(maxPer / p.cols);
-  if (k >= 1) {
+  if (p.mods) {
+    freePower(p, maxPer).forEach(seq => {
+      const b = bbox(seq), inRows = [...p.mods].filter(x => { const r = +x.split(',')[0]; return r >= b.r0 && r <= b.r1; }).length;
+      chains.push({ seq, r0: b.r0, r1: b.r1, lab: (b.r0 === b.r1 ? `Reihe ${b.r0 + 1}` : `Reihe ${b.r0 + 1}–${b.r1 + 1}`) + (inRows > seq.length ? `, Spalte ${b.c0 + 1}${b.c1 > b.c0 ? `–${b.c1 + 1}` : ''}` : '') });
+    });
+  } else if (k >= 1) {
     const n = Math.ceil(p.rows / k), per = Math.ceil(p.rows / n); // gleichmäßig verteilen
     for (let r = 0; r < p.rows; r += per) {
       const seq = []; for (let rr = r; rr < Math.min(p.rows, r + per); rr++) { const cc = [...Array(p.cols).keys()]; ((rr - r) % 2 ? cc.reverse() : cc).forEach(c => seq.push([rr, c])); }
@@ -495,7 +655,7 @@ function power(p) {
     }
   }
   const load = [0, 0, 0];
-  chains.forEach(ch => { ch.n = ch.seq.length; ch.w = ch.n * p.wpm; ch.a = ch.w / V; const i = load.indexOf(Math.min(...load)); ch.ph = i; load[i] += ch.w; });
+  chains.forEach(ch => { ch.jumps = jumpsOf(ch.seq, p); ch.n = ch.seq.length; ch.w = ch.n * p.wpm; ch.a = ch.w / V; const i = load.indexOf(Math.min(...load)); ch.ph = i; load[i] += ch.w; });
   const totalW = chains.reduce((a, c) => a + c.w, 0), phA = load.map(w => w / V), maxPhA = Math.max(...phA);
   const msgs = [];
   let ok = true, rec = '';
@@ -510,6 +670,8 @@ function power(p) {
       : ['warn', `<span><b>CEE ${p.conn} A reicht nicht:</b> stärkste Phase ${de(maxPhA, 1)} A, erlaubt ${de(lim, 1)} A. Nimm <b>CEE ${fit || 125} A</b>.</span>`]);
   }
   msgs.push(['ok', `<span>Max. <b>${maxPer} Module</b> pro powerCON-Kette (${de(cA, 1)} A × ${p.pres} % bei ${de(p.wpm, 1)} W pro Modul). Die Werte gelten bei 100 % Weiß – im Betrieb ist es meist deutlich weniger.</span>`]);
+  const js = chains.flatMap(c => c.jumps);
+  if (js.length) msgs.push(['warn', `<span><b>${js.length} längere${js.length > 1 ? '' : 's'} Stromkabel</b> nötig (weiß gepunktet im Plan), größter Abstand von Modulmitte zu Modulmitte ca. <b>${de(Math.max(...js.map(j => j.m)), 1)} m</b>. Plane Reserve ein.</span>`]);
   if (chains.length > 1) msgs.push(['ok', '<span>Ketten <b>nacheinander</b> einschalten, nicht alle auf einmal – die Netzteile ziehen beim Einschalten kurz mehr Strom.</span>']);
   return { chains, maxPer, totalW, totalA: totalW / V, load, phA, maxPhA, ok, rec, msgs };
 }
@@ -531,6 +693,7 @@ function drawDia(p, P) {
   const gap = Math.max(1.5, cell * .05), rad = Math.min(8, cell / 6);
   let mods = '', lines = '';
   for (let r = 0; r < p.rows; r++) for (let c = 0; c < p.cols; c++) {
+    if (!has(p, r, c)) { mods += `<rect x="${X(c) + gap}" y="${Y(r) + gap}" width="${cw - gap * 2}" height="${chh - gap * 2}" rx="${rad}" fill="none" stroke="#2b3242" stroke-dasharray="3 4"/>`; continue; }
     const [pi, j] = of[r + ',' + c] || [-1, 0], st = pi < 0 ? { f: '#5d6476', s: '#5d6476' } : sty(P, pi);
     const x = X(c), y = Y(r), dim = selPort >= 0 && pi !== selPort ? ' dim' : '', sel = selMod && selMod[0] === r && selMod[1] === c ? ' sel' : '';
     const fo = lay === 'pow' ? '.34' : '.22';
@@ -540,11 +703,13 @@ function drawDia(p, P) {
   }
   G.forEach((g, i) => {
     const st = sty(P, i), dim = selPort >= 0 && i !== selPort ? ' class="dim"' : '';
-    const pts = g.seq.map(([r, c]) => `${X(c) + cw / 2},${Y(r) + chh / 2}`).join(' ');
+    const xy = ([r, c]) => `${X(c) + cw / 2},${Y(r) + chh / 2}`, cut = new Set(g.jumps.map(j => j.i));
+    const parts = []; g.seq.forEach((m, k) => { if (!k || cut.has(k)) parts.push([]); parts[parts.length - 1].push(xy(m)); });
     const [r0, c0] = g.seq[0], cx = X(c0) + cw / 2, cy = Y(r0) + chh / 2, sw = Math.max(1.6, cell / 24);
     const rr = Math.max(4, cell / (lay === 'pow' ? 5.5 : 7));
-    lines += `<g${dim} pointer-events="none"><polyline points="${pts}" fill="none" stroke="${st.s}" stroke-width="${sw * 2.2}" stroke-opacity=".16" stroke-linejoin="round" stroke-linecap="round"/>` +
-      `<polyline class="${lay === 'pow' ? 'flowp' : 'flow'}" points="${pts}" fill="none" stroke="${st.s}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>` +
+    lines += `<g${dim} pointer-events="none">` + parts.map(a => a.join(' ')).map(pts => `<polyline points="${pts}" fill="none" stroke="${st.s}" stroke-width="${sw * 2.2}" stroke-opacity=".16" stroke-linejoin="round" stroke-linecap="round"/>` +
+      `<polyline class="${lay === 'pow' ? 'flowp' : 'flow'}" points="${pts}" fill="none" stroke="${st.s}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>`).join('') +
+      g.jumps.map(j => `<polyline class="jump" points="${xy(j.a)} ${xy(j.b)}" fill="none" stroke-width="${sw * 1.3}"/>`).join('') +
       `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="${lay === 'pow' ? st.f : st.s}" stroke="${lay === 'pow' ? st.s : '#0b0d12'}" stroke-width="${lay === 'pow' ? 1.5 : 2}"/>` +
       (cell >= 30 ? `<text x="${cx}" y="${cy}" dy=".35em" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="${Math.min(lay === 'pow' ? 12 : 10, cell / 6)}" font-weight="700" fill="${lay === 'pow' ? '#0b0d12' : '#fff'}">${lay === 'pow' ? '⚡' : i + 1}</text>` : '') + '</g>';
   });
@@ -553,7 +718,7 @@ function drawDia(p, P) {
   svg.innerHTML = mods + lines + foot;
   $('leg').innerHTML = lay === 'pow'
     ? G.map((g, i) => `<button type="button" class="pc" data-port="${i}" aria-pressed="${selPort === i}"><i style="background:${PH[g.ph].f};color:#0b0d12">${i + 1}</i><span class="pl">Kette ${i + 1}</span><small>${PH[g.ph].n} · ${g.n} Mod.<span class="pa"> · ${de(g.a, 1)} A</span></small></button>`).join('')
-    : G.map((g, i) => `<button type="button" class="pc" data-port="${i}" aria-pressed="${selPort === i}"><i style="background:${PAL[i % PAL.length]}">${i + 1}</i><span class="pl">Port ${i + 1}</span><small>${g.n} Mod. · ${Math.round(g.n * p.mw * p.mh / p.cap * 100)} %</small></button>`).join('');
+    : G.map((g, i) => `<button type="button" class="pc" data-port="${i}" aria-pressed="${selPort === i}"><i style="background:${PAL[i % PAL.length]}">${i + 1}</i><span class="pl">Port ${i + 1}</span><small>${g.n} Mod. · ${Math.round(g.px / p.cap * 100)} %</small></button>`).join('');
   showInfo(p, P);
   document.querySelectorAll('#ptab tr[data-chain]').forEach(tr => tr.classList.toggle('on', lay === 'pow' && +tr.dataset.chain === selPort));
 }
@@ -570,13 +735,13 @@ function showInfo(p, P) {
     const g = G[selPort], [r0, c0] = g.seq[0], [r1, c1] = g.seq[g.seq.length - 1], col = sty(P, selPort).s;
     el.innerHTML = lay === 'pow'
       ? `<span>Kette <b style="color:${col}">${selPort + 1}</b> · ${PH[g.ph].n}: ${g.n} Module · ${de(g.w, 0)} W · ${de(g.a, 1)} A</span><span>Start Reihe ${r0 + 1}/Spalte ${c0 + 1} → Ende Reihe ${r1 + 1}/Spalte ${c1 + 1}</span>`
-      : `<span>Port <b style="color:${col}">${selPort + 1}</b>: ${g.n} Module · ${fmt(g.n * p.mw * p.mh)} px</span><span>Start Reihe ${r0 + 1}/Spalte ${c0 + 1} → Ende Reihe ${r1 + 1}/Spalte ${c1 + 1}</span><span>${g.down ? 'von oben nach unten' : 'von links nach rechts'}</span>`;
+      : `<span>Port <b style="color:${col}">${selPort + 1}</b>: ${g.n} Module · ${fmt(g.n * p.mw * p.mh)} px</span><span>Start Reihe ${r0 + 1}/Spalte ${c0 + 1} → Ende Reihe ${r1 + 1}/Spalte ${c1 + 1}</span><span>${p.mods ? (g.jumps.length ? `${g.jumps.length} × längeres Kabel` : 'ohne Lücke') : g.down ? 'von oben nach unten' : 'von links nach rechts'}</span>`;
   } else el.textContent = `Modul antippen für Details · ${name} antippen zum Hervorheben`;
 }
 
 function renderPower(p, P) {
   const w = P.pw, conn = p.conn === 'schuko' ? 'Schuko' : `CEE ${p.conn} A`;
-  $('powsub').textContent = `${p.cols * p.rows} Module × ${de(p.wpm, 1)} W · reihenweise von oben`;
+  $('powsub').textContent = `${p.n} Module × ${de(p.wpm, 1)} W · reihenweise von oben`;
   const lim = p.conn === 'schuko' ? 16 * p.pres / 100 : +p.conn * p.pres / 100;
   const bars = w.phA.map((a, i) => `<div title="${PH[i].n}"><span style="width:${Math.min(100, a / lim * 100)}%;background:${PH[i].s}"></span></div>`).join('');
   $('pstats').innerHTML = [
@@ -585,17 +750,17 @@ function renderPower(p, P) {
     ['Stärkste Phase', `${de(w.maxPhA, 1)} A`, `L1 ${de(w.phA[0], 1)} · L2 ${de(w.phA[1], 1)} · L3 ${de(w.phA[2], 1)}`, p.conn === 'schuko' ? '' : `<div class="phbar">${bars}</div>`],
     ['Anschluss', w.rec, p.conn === 'schuko' ? 'je Kette eigene Sicherung' : (w.ok ? `${conn} passt` : `${conn} zu klein`)],
   ].map(([k, v, sub, extra = '']) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${sub}</div>${extra}</div>`).join('');
-  const where = c => c.c0 != null ? `Reihe ${c.r0 + 1}, Spalte ${c.c0 + 1}–${c.c1 + 1}` : c.r0 === c.r1 ? `Reihe ${c.r0 + 1}` : `Reihe ${c.r0 + 1}–${c.r1 + 1}`;
+  const where = c => c.lab ? c.lab : c.c0 != null ? `Reihe ${c.r0 + 1}, Spalte ${c.c0 + 1}–${c.c1 + 1}` : c.r0 === c.r1 ? `Reihe ${c.r0 + 1}` : `Reihe ${c.r0 + 1}–${c.r1 + 1}`;
   $('ptab').innerHTML = `<thead><tr><th>Kette</th><th>${p.conn === 'schuko' ? 'Steckdose' : 'Phase'}</th><th>Bereich</th><th>Module</th><th>Leistung</th><th>Strom</th></tr></thead><tbody>` +
     w.chains.map((c, i) => `<tr data-chain="${i}"><td>${i + 1}</td><td>${p.conn === 'schuko' ? `Sicherung ${i + 1}` : `<span class="ph" style="background:${PH[c.ph].f}22;border-color:${PH[c.ph].s};color:${PH[c.ph].s}">${PH[c.ph].n}</span>`}</td><td>${where(c)}</td><td>${c.n}</td><td>${de(c.w, 0)} W</td><td>${de(c.a, 1)} A</td></tr>`).join('') +
-    `</tbody><tfoot><tr><td colspan="3">Gesamt</td><td>${p.cols * p.rows}</td><td>${de(w.totalW, 0)} W</td><td>${de(w.totalA, 1)} A</td></tr></tfoot>`;
+    `</tbody><tfoot><tr><td colspan="3">Gesamt</td><td>${p.n}</td><td>${de(w.totalW, 0)} W</td><td>${de(w.totalA, 1)} A</td></tr></tfoot>`;
   $('pmsgs').innerHTML = w.msgs.map(([k, t]) => `<div class="msg ${k}">${t}</div>`).join('');
 }
 
 /* ---------- Checkliste ---------- */
 const DONE = 'ledwand.done';
 const loadDone = () => { try { return JSON.parse(localStorage.getItem(DONE)) || {}; } catch { return {}; } };
-const sig = p => `${p.cols}x${p.rows}-${p.mw}x${p.mh}-${p.way}-${p.fps}`;
+const sig = p => `${p.cols}x${p.rows}-${p.mw}x${p.mh}-${p.way}-${p.fps}${p.mods ? '-' + [...p.mods].join(' ') : ''}`;
 const steps = a => `<ol>${a.filter(Boolean).map(x => `<li><span>${x}</span></li>`).join('')}</ol>`;
 const path = (...a) => `<span class="path">${a.join(' › ')}</span>`;
 const note = t => `<p class="note">${t}</p>`;
@@ -607,13 +772,14 @@ function buildSteps(p, P) {
   return [
     { id:'strom', t:'Strom verkabeln', s:`${P.pw.chains.length} Ketten · ${P.pw.rec} · ${de(P.pw.totalW / 1000, 2)} kW max.`, b: steps([
       p.conn === 'schuko' ? `${P.pw.chains.length} Steckdosen auf <b>getrennten 16-A-Sicherungen</b> bereitstellen.` : `Stromverteiler an <b>CEE ${p.conn} A</b> anschließen (Plan: ${P.pw.rec}).`,
-      ...P.pw.chains.map((c, i) => `<b>Kette ${i + 1}</b>${p.conn === 'schuko' ? '' : ` an <b>${PH[c.ph].n}</b>`}: ${c.c0 != null ? `Reihe ${c.r0 + 1}, Spalte ${c.c0 + 1}–${c.c1 + 1}` : c.r0 === c.r1 ? `Reihe ${c.r0 + 1}` : `Reihen ${c.r0 + 1}–${c.r1 + 1}`}, ${c.n} Module, ${de(c.a, 1)} A – Start oben links, per powerCON TRUE1 von Modul zu Modul (Schlangenlinie wie im Plan).`),
+      ...P.pw.chains.map((c, i) => `<b>Kette ${i + 1}</b>${p.conn === 'schuko' ? '' : ` an <b>${PH[c.ph].n}</b>`}: ${c.lab ? c.lab : c.c0 != null ? `Reihe ${c.r0 + 1}, Spalte ${c.c0 + 1}–${c.c1 + 1}` : c.r0 === c.r1 ? `Reihe ${c.r0 + 1}` : `Reihen ${c.r0 + 1}–${c.r1 + 1}`}, ${c.n} Module, ${de(c.a, 1)} A – Start ${p.mods ? `Reihe ${c.seq[0][0] + 1}/Spalte ${c.seq[0][1] + 1}` : 'oben links'}, per powerCON TRUE1 von Modul zu Modul (Schlangenlinie wie im Plan).${c.jumps.length ? ` <b>${c.jumps.length} × längeres Kabel</b>, bis ca. ${de(Math.max(...c.jumps.map(j => j.m)), 1)} m Abstand.` : ''}`),
       'Beim Aufbau Reihe für Reihe: Strom und Signal der Reihe gleich mitverkabeln.',
       'Erst alles stecken, dann die Ketten <b>nacheinander</b> einschalten.']) +
       note('Plan oben auf „⚡ Strom“ umschalten, dann siehst du jede Kette mit Phase und Reihenfolge.') },
     { id:'kabel', t:'Signal verkabeln', s:`${P.portsUsed} Ports · ${portList}`, b: P.mode === 'none' ? '<p class="note">Diese Wand lässt sich nicht automatisch aufteilen.</p>' : steps([
-      `Controller-<b>Port 1</b> an das Startmodul von Port 1 – im Plan der Punkt mit der „1“ (oben links).`,
+      `Controller-<b>Port 1</b> an das Startmodul von Port 1 – im Plan der Punkt mit der „1“${p.mods ? '' : ' (oben links)'}.`,
       'Von dort Modul zu Modul in Zahlenreihenfolge weiter (Ausgang → Eingang).',
+      ...P.groups.map((g, i) => g.jumps.length ? `Port ${i + 1}: <b>${g.jumps.length} × längeres Kabel</b>, bis ca. ${de(Math.max(...g.jumps.map(j => j.m)), 1)} m Abstand (weiß gepunktet im Plan).` : ''),
       `Genauso für Port 2 bis ${P.portsUsed}. Ein Port schafft maximal <b>${maxN} Module</b>.`,
       'Tipp: Oben „Ansicht hinten“ wählen – dann siehst du den Plan so, wie du hinter der Wand stehst.']) },
     { id:'screen', t:'Bildschirm einrichten', s:`${fmt(P.W)} × ${fmt(P.H)} · ${P.mode === 'rows' ? 'Schnellkonfiguration' : 'Weboberfläche'}`, b: P.mode === 'rows' ? steps([
@@ -627,11 +793,13 @@ function buildSteps(p, P) {
       'Laptop per Netzwerkkabel an den <b>ETHERNET</b>-Steueranschluss (nicht an Port 1–10). Laptop-IP <code>192.168.0.20</code>, Maske <code>255.255.255.0</code>.',
       'Im Browser <code>http://192.168.0.10</code> öffnen.',
       `Reiter ${path('Screen')} öffnen.`,
+      p.mods ? `Raster mit <b>${p.cols} Spalten × ${p.rows} Reihen</b> anlegen. Plätze ohne Modul <b>nicht verbinden</b>, also frei lassen.` : '',
+      p.mods && p.topo ? '<b>Free Topology</b> einschalten.' : '',
       '<b>Ethernet-Port 1</b> wählen und die Module in Plan-Reihenfolge anklicken bzw. mit gedrückter Maus ziehen.',
       ...P.groups.slice(1).map((g, i) => `<b>Port ${i + 2}</b> wählen, seine ${g.n} Module in Plan-Reihenfolge anklicken.`),
       'Der Auslastungsbalken jedes Ports darf nicht über 100 % gehen.',
       `Kontrolle am Gerät: „Bildschirm <span class="mono">${P.W}×${P.H}@${p.fps}</span>“.`]) +
-      note('Die Schnellkonfiguration am Gerät kann diese Aufteilung nicht – deshalb über die Weboberfläche.') },
+      note(p.mods ? 'Die Schnellkonfiguration am Gerät kann nur Rechtecke. Lässt sich die Form in der Weboberfläche nicht anlegen, geht es über NovaLCT.' : 'Die Schnellkonfiguration am Gerät kann diese Aufteilung nicht – deshalb über die Weboberfläche.') },
     I.full ? { id:'input', t:'Eingang', s:`nichts einstellen · ${I.w} × ${I.h} @ ${p.fps}`, b:
       `<p class="none">${I.exact ? 'Echtes 16:9' : 'Annähernd 16:9'} – keine benutzerdefinierte Auflösung nötig. Der Controller meldet dem Laptop von sich aus ${I.w} × ${I.h}.</p>` + steps([
       `Kontrolle auf dem Startbildschirm: „Ebene1 HDMI 1 <span class="mono">${I.w}×${I.h}@${p.fps}</span>“.`,
@@ -664,12 +832,13 @@ function buildSteps(p, P) {
     { id:'obs', t:'OBS', s:`Leinwand ${I.w} × ${I.h} · ${p.fps} FPS`, b: steps([
       `Einstellungen › Video: Basis- und Ausgabeauflösung <b>${I.w} × ${I.h}</b>, <b>${p.fps} FPS</b>`,
       I.full ? 'Inhalte ganz normal in 16:9 über die volle Fläche – fertige Videos, Folien und Grafiken passen direkt.' : `Inhalte <b>${P.W} × ${P.H}</b> bei <b>0 / 0</b>${I.crop && !I.tooWide ? ', der Rest bleibt schwarz' : ''}`,
+      p.mods ? 'Unter „Testbild“ die <b>OBS-Maske</b> speichern und als oberste Quelle einfügen, genauso groß wie die Inhalte. Dunkel heißt: Dort hängt kein Modul.' : '',
       'Rechtsklick in die Vorschau › <b>Vollbild-Projektor</b> › LED-Bildschirm',
       `Browserquellen: „Benutzerdefinierte Bildrate“ <b>${p.fps}</b>`]) },
     { id:'check', t:'Prüfen & Helligkeit', s:'Testbild · Helligkeit 20–40 %', b: steps([
       `Hauptmenü › ${path('Display Control', 'Test Pattern')} › <b>Grid</b>: leuchten alle Module, ist das Raster durchgehend? Danach ausschalten.`,
       I.full ? 'Testbild unten in OBS einfügen, Rechtsklick › Transformieren › <b>Auf Bildschirmgröße strecken</b> (Strg + S).' : 'Testbild unten in OBS bei <b>0 / 0</b> einfügen.',
-      'Rahmen an allen vier Kanten sichtbar, Nummern in der richtigen Reihenfolge, Kreis rund?',
+      p.mods ? 'Hat jedes Modul einen vollständigen Rahmen, und stimmen die Nummern mit dem Testbild überein?' : 'Rahmen an allen vier Kanten sichtbar, Nummern in der richtigen Reihenfolge, Kreis rund?',
       `Hauptmenü › ${path('Screen Brightness')}: drehen, Wand beobachten, drücken = übernehmen. Innen reichen meist 20–40 %.`]) },
     { id:'preset', t:'Preset speichern', s:'PRESET › Save', b: steps([
       'Vorne <b>PRESET</b> drücken (oder Hauptmenü › Preset Settings).',
@@ -706,6 +875,12 @@ $('reset').addEventListener('click', () => { const all = loadDone(); delete all[
 /* ---------- Gesamtausgabe ---------- */
 function render() {
   const p = read();
+  document.body.classList.toggle('leer', !!p.isFree && !p.n);
+  $('freebtn').setAttribute('aria-pressed', !!p.isFree);
+  if (p.isFree) $('fres').innerHTML = p.n ? `→ <b>${p.n}</b> Module · Außenmaß <b>${de(p.cols * p.cw / 100)} × ${de(p.rows * p.ch / 100)} m</b> · <b>${p.cols * p.mw} × ${p.rows * p.mh}</b> px` : 'Noch keine Module gesetzt. Tippe oben ins Raster.';
+  if (p.isFree && !p.n) { document.querySelectorAll('.chip[data-q]').forEach(b => b.setAttribute('aria-pressed', false)); return; }
+  $('tbmask').hidden = !p.mods;
+  if (!p.mods && tbMode === 'mask') { tbMode = 'mod'; setSeg('tbseg', 'tb', 'mod'); }
   if (!(p.cols && p.rows && p.mw && p.mh)) return;
   const P = plan(p); last = { p, P };
   $('wayset').hidden = !P.near;
@@ -714,18 +889,18 @@ function render() {
   $('wpmhint').textContent = `= ${de(p.wpm, 1)} W pro Modul (${p.mw} × ${p.mh} px)`;
   const sizeW = p.cols * p.cw / 100, sizeH = p.rows * p.ch / 100;
   $('res').textContent = `${fmt(P.W)} × ${fmt(P.H)}`;
-  $('ressub').textContent = `${de(sizeW)} × ${de(sizeH)} m · ${p.cols} × ${p.rows} = ${p.cols * p.rows} Module · ${fmt(P.total)} px · ca. ${de(p.cw * 10 / p.mw, 2)} mm Pitch`;
+  $('ressub').textContent = `${de(sizeW)} × ${de(sizeH)} m${p.mods ? ` außen · ${p.n} Module` : ` · ${p.cols} × ${p.rows} = ${p.n} Module`} · ${fmt(P.total)} px · ca. ${de(p.cw * 10 / p.mw, 2)} mm Pitch`;
   $('fmt').innerHTML = ratio(P.W, P.H);
-  $('fmtsub').innerHTML = P.std ? '<span class="badge ok">16:9</span>' : P.near ? `<span class="badge mid">≈ 16:9</span> ${P.dev > 0 ? '+' : '−'}${de(Math.abs(P.dev) * 100, 1)} %` : '<span class="badge no">eigenes Format</span>';
+  $('fmtsub').innerHTML = P.std ? '<span class="badge ok">16:9</span>' : P.near ? `<span class="badge mid">≈ 16:9</span> ${P.dev > 0 ? '+' : '−'}${de(Math.abs(P.dev) * 100, 1)} %` : `<span class="badge no">${p.mods ? 'freie Form' : 'eigenes Format'}</span>`;
   $('pts').textContent = P.portsUsed;
   $('ptssub').textContent = `von ${p.ports} · max. ${P.maxN}/Port`;
   $('pwr').textContent = `${de(P.pw.totalW / 1000, 2)} kW`;
   $('pwrsub').textContent = `${de(P.pw.totalA, 1)} A · ${P.pw.rec}`;
   $('msgs').innerHTML = sizeWarn.map(t => `<div class="msg warn">${t}</div>`).join('') + P.msgs.map(([k, t]) => `<div class="msg ${k}">${t}</div>`).join('');
   $('cust').setAttribute('aria-pressed', !$('custpanel').hidden);
-  document.querySelectorAll('.chip[data-q]').forEach(b => { const [c, r] = b.dataset.q.split(','); b.setAttribute('aria-pressed', +c === p.cols && +r === p.rows && p.mw === 256 && p.mh === 256 && p.cw === 50 && p.ch === 50); });
+  document.querySelectorAll('.chip[data-q]').forEach(b => { const [c, r] = b.dataset.q.split(','); b.setAttribute('aria-pressed', !p.isFree && +c === p.cols && +r === p.rows && p.mw === 256 && p.mh === 256 && p.cw === 50 && p.ch === 50); });
   if (selPort >= grpList(P).length) selPort = -1;
-  if (selMod && (selMod[0] >= p.rows || selMod[1] >= p.cols)) selMod = null;
+  if (selMod && (selMod[0] >= p.rows || selMod[1] >= p.cols || !has(p, ...selMod))) selMod = null;
   drawDia(p, P);
   renderPower(p, P);
   renderSteps(p, P);
@@ -738,7 +913,10 @@ function drawTest() {
   const { p, P } = last, cv = $('tb'), full = document.fullscreenElement === $('tbwrap');
   const sc = full ? 1 : Math.min(1, 1600 / P.W);
   cv.width = Math.round(P.W * sc); cv.height = Math.round(P.H * sc);
+  if (tbMode === 'mask') paint(cv.getContext('2d'), p, P, sc, 'geo'); // Beispielinhalt unter der Maske
   paint(cv.getContext('2d'), p, P, sc, tbMode);
+  $('dl').textContent = tbMode === 'mask' ? 'Als PNG speichern' : 'Als JPEG speichern';
+  if (tbMode === 'mask') { $('tbhint').textContent = `Vorschau mit Beispielbild. Gespeichert wird nur die Maske, mit Transparenz (deshalb PNG). In OBS als oberste Quelle einfügen${P.input.full ? ' und mit Strg + S auf Bildschirmgröße strecken' : ' bei 0 / 0'}. Dunkle Bereiche sind auf der Wand nicht zu sehen.`; return; }
   $('tbhint').textContent = (tbMode === 'mod' ? 'Jedes Modul mit Nummer, Port-Farbe und 1-px-Rahmen. ' : tbMode === 'geo' ? 'Raster, Kreise und Ecken – Kreise müssen rund sein, alle Ecken sichtbar. ' : 'Farbbalken und Graustufen – prüft Farbe, Helligkeit und Gleichmäßigkeit. ') +
     (last.P.input.full ? 'In OBS einfügen und mit Strg + S auf Bildschirmgröße strecken.' : 'In OBS bei 0 / 0 einfügen.');
 }
@@ -747,6 +925,8 @@ function paint(g, p, P, sc, mode) {
   const portOf = {}; P.groups.forEach((gr, i) => gr.seq.forEach(([r, c], j) => portOf[r + ',' + c] = [i, j]));
   const F = (w, s) => `${w} ${Math.max(6, s)}px "Space Grotesk", Inter, sans-serif`;
   g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (mode === 'mask') { gaps(g, p, mw, mh, 'rgba(8,10,15,.9)', Math.max(1.5, 4 * sc)); return; }
+  let nr = 0;
   if (mode === 'col') {
     const bars = ['#ffffff','#ffff00','#00ffff','#00ff00','#ff00ff','#ff0000','#0000ff','#000000'];
     const bh = H * .62; bars.forEach((c, i) => { g.fillStyle = c; g.fillRect(i * W / 8, 0, W / 8 + 1, bh); });
@@ -755,12 +935,14 @@ function paint(g, p, P, sc, mode) {
   } else {
     const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#0d0f16'); bg.addColorStop(1, '#141826'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
     for (let r = 0; r < p.rows; r++) for (let c = 0; c < p.cols; c++) {
+      if (!has(p, r, c)) continue;
+      nr++;
       const x = c * mw, y = r * mh, [i, j] = portOf[r + ',' + c] || [0, 0], col = PAL[i % PAL.length];
       if (mode === 'mod') {
         const gg = g.createLinearGradient(x, y, x + mw, y + mh); gg.addColorStop(0, col + '66'); gg.addColorStop(1, col + '1a');
         g.fillStyle = gg; g.fillRect(x, y, mw, mh);
         g.fillStyle = col; g.fillRect(x, y, mw, Math.max(2, mh * .035));
-        g.fillStyle = '#fff'; g.font = F(600, Math.min(mw, mh) * .3); g.fillText(r * p.cols + c + 1, x + mw / 2, y + mh * .46);
+        g.fillStyle = '#fff'; g.font = F(600, Math.min(mw, mh) * .3); g.fillText(nr, x + mw / 2, y + mh * .46);
         g.font = F(500, Math.min(mw, mh) * .09); g.fillStyle = 'rgba(255,255,255,.75)'; g.fillText(`P${i + 1} · ${j + 1}`, x + mw / 2, y + mh * .76);
       }
       g.strokeStyle = mode === 'mod' ? 'rgba(255,255,255,.85)' : 'rgba(255,255,255,.35)'; g.lineWidth = Math.max(1, sc); g.strokeRect(x + .5, y + .5, mw - 1, mh - 1);
@@ -770,19 +952,37 @@ function paint(g, p, P, sc, mode) {
       for (let x = 0; x <= W; x += st) { g.beginPath(); g.moveTo(x + .5, 0); g.lineTo(x + .5, H); g.stroke(); }
       for (let y = 0; y <= H; y += st) { g.beginPath(); g.moveTo(0, y + .5); g.lineTo(W, y + .5); g.stroke(); }
       g.lineWidth = Math.max(2, u * .006);
-      [[.45, '#ff3b4e'], [.3, '#3d8bff'], [.15, '#2fd18a']].forEach(([rr, c]) => { g.strokeStyle = c; g.beginPath(); g.arc(W / 2, H / 2, H * rr, 0, Math.PI * 2); g.stroke(); });
+      [[.45, '#ff3b4e'], [.3, '#3d8bff'], [.15, '#2fd18a']].forEach(([rr, c]) => { g.strokeStyle = c; g.beginPath(); g.arc(W / 2, H / 2, u * rr, 0, Math.PI * 2); g.stroke(); });
       g.strokeStyle = '#fff'; g.beginPath(); g.moveTo(0, 0); g.lineTo(W, H); g.moveTo(W, 0); g.lineTo(0, H); g.globalAlpha = .25; g.stroke(); g.globalAlpha = 1;
       const cr = u * .12; g.fillStyle = '#ffb020'; [[0, 0, 1, 1], [W, 0, -1, 1], [0, H, 1, -1], [W, H, -1, -1]].forEach(([x, y, a, b]) => { g.beginPath(); g.moveTo(x, y); g.lineTo(x + a * cr, y); g.lineTo(x, y + b * cr); g.closePath(); g.fill(); });
       [[mw * .5, mh * .5, 'oben links'], [W - mw * .5, mh * .5, 'oben rechts'], [mw * .5, H - mh * .5, 'unten links'], [W - mw * .5, H - mh * .5, 'unten rechts']].forEach(([x, y, t]) => { g.fillStyle = '#fff'; g.font = F(600, Math.min(mw, mh) * .1); g.fillText(t, x, y); });
     }
   }
-  g.strokeStyle = '#fff'; g.lineWidth = 1; g.strokeRect(.5, .5, W - 1, H - 1);
+  if (p.mods) gaps(g, p, mw, mh, '#000', 0);
+  else { g.strokeStyle = '#fff'; g.lineWidth = 1; g.strokeRect(.5, .5, W - 1, H - 1); }
   // Mittellabel
-  const t = `${fmt(P.W)} × ${fmt(P.H)}`, fs = Math.max(10, Math.min(H * .1, W * .045));
+  let lx = W / 2, ly = H / 2;
+  const t = `${fmt(P.W)} × ${fmt(P.H)}`; let fs = Math.max(10, Math.min(H * .1, W * .045));
+  if (p.mods && !has(p, Math.floor(p.rows / 2), Math.floor(p.cols / 2))) { // Mitte ist eine Lücke: auf das nächste Modul ausweichen
+    const [r, c] = [...p.mods].map(x => x.split(',').map(Number)).sort((a, b) => Math.hypot((a[0] + .5) * mh - H / 2, (a[1] + .5) * mw - W / 2) - Math.hypot((b[0] + .5) * mh - H / 2, (b[1] + .5) * mw - W / 2))[0];
+    lx = (c + .5) * mw; ly = (r + .5) * mh; fs = Math.min(fs, mw * .12);
+  }
   g.font = F(700, fs); const tw = g.measureText(t).width + fs * 1.2, th = fs * 1.7;
-  g.fillStyle = 'rgba(8,10,15,.78)'; roundRect(g, W / 2 - tw / 2, H / 2 - th / 2, tw, th, th / 2); g.fill();
+  g.fillStyle = 'rgba(8,10,15,.78)'; roundRect(g, lx - tw / 2, ly - th / 2, tw, th, th / 2); g.fill();
   g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = Math.max(1, sc); g.stroke();
-  g.fillStyle = '#fff'; g.fillText(t, W / 2, H / 2 + fs * .04);
+  g.fillStyle = '#fff'; g.fillText(t, lx, ly + fs * .04);
+}
+// Plätze ohne Modul füllen; Kontur liegt nur in den Lücken, nie auf den Modulen
+function gaps(g, p, mw, mh, fill, lw) {
+  for (let r = 0; r < p.rows; r++) for (let c = 0; c < p.cols; c++) {
+    if (has(p, r, c)) continue;
+    const x = Math.round(c * mw), y = Math.round(r * mh), w = Math.round((c + 1) * mw) - x, h = Math.round((r + 1) * mh) - y, on = (a, b) => p.mods.has(a + ',' + b);
+    g.fillStyle = fill; g.fillRect(x, y, w, h);
+    if (!lw) continue;
+    g.fillStyle = '#ffb020';
+    if (on(r - 1, c)) g.fillRect(x, y, w, lw); if (on(r + 1, c)) g.fillRect(x, y + h - lw, w, lw);
+    if (on(r, c - 1)) g.fillRect(x, y, lw, h); if (on(r, c + 1)) g.fillRect(x + w - lw, y, lw, h);
+  }
 }
 function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 
@@ -790,15 +990,16 @@ $('dl').addEventListener('click', () => {
   if (!last) return;
   const { p, P } = last, cv = document.createElement('canvas'); cv.width = P.W; cv.height = P.H;
   paint(cv.getContext('2d'), p, P, 1, tbMode);
+  const mask = tbMode === 'mask';
   cv.toBlob(async b => {
-    const name = `Testbild ${tbMode === 'mod' ? 'Module' : tbMode === 'geo' ? 'Geometrie' : 'Farben'} ${P.W}x${P.H}.jpg`;
+    const name = mask ? `OBS-Maske ${P.W}x${P.H}.png` : `Testbild ${tbMode === 'mod' ? 'Module' : tbMode === 'geo' ? 'Geometrie' : 'Farben'} ${P.W}x${P.H}.jpg`;
     try {
       const d = window.claude?.use ? await window.claude.use('downloads') : null;
       if (d) { await d.save({ filename: name, data: b }); $('dlnote').textContent = 'Gespeichert ✓'; return; }
     } catch (e) { $('dlnote').textContent = 'Speichern abgebrochen.'; return; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
-  }, 'image/jpeg', .95);
+  }, mask ? 'image/png' : 'image/jpeg', .95);
 });
 if (document.fullscreenEnabled) { $('fs').hidden = false; $('fs').addEventListener('click', () => $('tbwrap').requestFullscreen().catch(() => {})); }
 document.addEventListener('fullscreenchange', drawTest);
@@ -864,20 +1065,81 @@ let ppcX = 256 / 50, ppcY = 256 / 50; // Pixel pro cm, aus 50 cm = 256 px
 ['cw', 'ch'].forEach(id => $(id).addEventListener('input', () => {
   const v = parseFloat($(id).value); if (!(v > 0)) return;
   if (id === 'cw') $('mw').value = Math.round(v * ppcX); else $('mh').value = Math.round(v * ppcY);
-  custSync(cm === 'm' ? 'm' : 'mod'); render();
+  custSync(cm === 'm' ? 'm' : 'mod'); if (fg) drawGrid(); render();
 }));
 ['mw', 'mh'].forEach(id => $(id).addEventListener('input', () => {
   const px = parseFloat($(id).value), cmv = parseFloat($(id === 'mw' ? 'cw' : 'ch').value);
   if (px > 0 && cmv > 0) { if (id === 'mw') ppcX = px / cmv; else ppcY = px / cmv; }
 }));
 seg('cmseg', 'cm', v => { cm = v; $('cm-m').hidden = v !== 'm'; $('cm-mod').hidden = v !== 'mod'; custSync(v === 'm' ? 'mod' : null); });
+/* Freie Form: Raster zum Antippen und Wischen */
+const FKEY = 'ledwand.free', FMAX = 60;
+let fg = null, fhist = [];
+const fmStr = () => fg.map(r => r.map(v => v ? '1' : '0').join('')).join('/');
+const rect = (c, r) => Array.from({ length: Math.min(r, FMAX - 2) }, () => Array(Math.min(c, FMAX - 2)).fill(true));
+function pad() { // rundherum immer eine freie Reihe zum Anbauen
+  if (!fg.length || !fg[0].length) fg = Array.from({ length: 8 }, () => Array(13).fill(false));
+  const w = () => fg[0].length;
+  if (fg[0].some(Boolean) && fg.length < FMAX) fg.unshift(Array(w()).fill(false));
+  if (fg[fg.length - 1].some(Boolean) && fg.length < FMAX) fg.push(Array(w()).fill(false));
+  if (fg.some(r => r[0]) && w() < FMAX) fg.forEach(r => r.unshift(false));
+  if (fg.some(r => r[r.length - 1]) && w() < FMAX) fg.forEach(r => r.push(false));
+}
+function drawGrid() {
+  const el = $('fgrid'), n = fg[0].length, a = (parseFloat($('cw').value) || 50) / (parseFloat($('ch').value) || 50);
+  el.style.gridTemplateColumns = `repeat(${n}, minmax(0, ${Math.round(42 * Math.min(1, a))}px))`;
+  el.innerHTML = fg.map((row, r) => row.map((v, c) => `<button type="button" data-f="${r},${c}" aria-pressed="${v}" aria-label="Reihe ${r + 1}, Spalte ${c + 1}" style="aspect-ratio:${a}"></button>`).join('')).join('');
+  $('fundo').disabled = !fhist.length;
+}
+function setFree(remember) {
+  if (remember != null && remember !== fmStr()) { fhist.push(remember); if (fhist.length > 50) fhist.shift(); }
+  pad(); $('fm').value = fmStr(); try { localStorage.setItem(FKEY, $('fm').value); } catch {}
+  selPort = -1; selMod = null; drawGrid(); render();
+}
+function showFree(open) { $('freepanel').hidden = !open; $('freebtn').setAttribute('aria-expanded', open); }
+function leaveFree() { $('fm').value = ''; showFree(false); }
+$('freebtn').addEventListener('click', () => {
+  if ($('fm').value) { showFree($('freepanel').hidden); return; }
+  $('custpanel').hidden = true; $('cust').setAttribute('aria-expanded', false); custSync(null);
+  if (!fg) { let t = ''; try { t = localStorage.getItem(FKEY) || ''; } catch {} fg = /1/.test(t) && /^[01]+(\/[01]+)*$/.test(t) ? fmGrid(t) : rect(+$('cols').value || 1, +$('rows').value || 1); }
+  showFree(true); setFree(); $('freepanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+});
+let paintTo = null, paintFrom = '', paintAt = 0;
+const paintCell = b => {
+  if (!b || !b.dataset.f) return;
+  const [r, c] = b.dataset.f.split(',').map(Number); if (fg[r][c] === paintTo) return;
+  fg[r][c] = paintTo; b.setAttribute('aria-pressed', paintTo);
+};
+$('fgrid').addEventListener('pointerdown', e => {
+  const b = e.target.closest('[data-f]'); if (!b || e.button) return;
+  e.preventDefault(); if (b.hasPointerCapture?.(e.pointerId)) b.releasePointerCapture(e.pointerId);
+  paintFrom = fmStr(); const [r, c] = b.dataset.f.split(',').map(Number); paintTo = !fg[r][c]; paintCell(b);
+});
+addEventListener('pointermove', e => { if (paintTo !== null) paintCell(document.elementFromPoint(e.clientX, e.clientY)?.closest?.('#fgrid [data-f]')); });
+const paintEnd = () => { if (paintTo === null) return; paintTo = null; paintAt = Date.now(); setFree(paintFrom); };
+addEventListener('pointerup', paintEnd); addEventListener('pointercancel', paintEnd);
+$('fgrid').addEventListener('click', e => { // Tastatur
+  const b = e.target.closest('[data-f]'); if (!b || e.detail || Date.now() - paintAt < 800) return;
+  const k = b.dataset.f, was = fmStr(), [r, c] = k.split(',').map(Number); fg[r][c] = !fg[r][c]; setFree(was); $('fgrid').querySelector(`[data-f="${k}"]`)?.focus();
+});
+$('fundo').addEventListener('click', () => { if (!fhist.length) return; fg = fmGrid(fhist.pop()); setFree(); });
+$('fstart').addEventListener('click', e => {
+  const b = e.target.closest('[data-fs]'); if (!b) return;
+  const was = fmStr(), [w, h] = b.dataset.fs.split(',').map(Number);
+  fg = w ? rect(Math.max(1, Math.round(w * 100 / (parseFloat($('cw').value) || 50))), Math.max(1, Math.round(h * 100 / (parseFloat($('ch').value) || 50)))) : [];
+  setFree(was);
+});
+seg('toposeg', 'topo', v => { $('topo').value = v; render(); });
+
 $('cust').addEventListener('click', () => {
+  leaveFree();
   const open = $('custpanel').hidden; $('custpanel').hidden = !open; $('cust').setAttribute('aria-expanded', open);
   if (open) { custSync('mod'); $('custpanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); (cm === 'm' ? $('wm') : $('cols')).focus({ preventScroll: true }); } else custSync(null);
   render();
 });
 document.querySelector('.quick').addEventListener('click', e => {
   const b = e.target.closest('[data-q]'); if (!b) return;
+  leaveFree();
   const [c, r] = b.dataset.q.split(',');
   Object.entries({ cols: c, rows: r, mw: 256, mh: 256, cw: 50, ch: 50 }).forEach(([k, v]) => $(k).value = v); ppcX = ppcY = 256 / 50;
   $('custpanel').hidden = true; $('cust').setAttribute('aria-expanded', false);
@@ -897,7 +1159,7 @@ $('copy').addEventListener('click', async () => {
 $('ctl').addEventListener('change', () => { const c = CTL[$('ctl').value]; if (c) { $('ports').value = c.ports; $('cap').value = c.cap; } render(); });
 
 // gespeicherte Aufbauten
-const KEY = 'ledwand.setups', FIELDS = ['cols','rows','mw','mh','cw','ch','ctl','fps','ports','load','cap','minh','way','wpm','conn','chainA','pres'];
+const KEY = 'ledwand.setups', FIELDS = ['cols','rows','mw','mh','cw','ch','ctl','fps','ports','load','cap','minh','way','wpm','conn','chainA','pres','topo','fm'];
 const loadS = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
 const storeS = a => { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch {} };
 const esc = s => String(s).replace(/[&<>"']/g, '');
@@ -906,12 +1168,13 @@ function listS() {
   $('saved').innerHTML = a.length ? a.map((s, i) => `<span><button type="button" data-l="${i}">${esc(s.name)}</button><button type="button" data-d="${i}" aria-label="${esc(s.name)} löschen">×</button></span>`).join('') : '<span class="muted" style="border:0">Noch nichts gesichert.</span>';
 }
 $('save').addEventListener('click', () => {
-  const name = $('sname').value.trim() || `${$('cols').value} × ${$('rows').value} Module`;
+  const name = $('sname').value.trim() || ($('fm').value ? `Freie Form, ${read().n} Module` : '') || `${$('cols').value} × ${$('rows').value} Module`;
   const a = loadS().filter(s => s.name !== name); a.unshift({ name, v: Object.fromEntries(FIELDS.map(k => [k, $(k).value])) }); storeS(a); $('sname').value = ''; listS();
 });
 $('saved').addEventListener('click', e => {
   const l = e.target.dataset.l, d = e.target.dataset.d, a = loadS();
-  if (l != null) { FIELDS.forEach(k => { if (a[l].v[k] != null) $(k).value = a[l].v[k]; }); setSeg('wayseg', 'way', $('way').value); setSeg('fpsseg', 'fps', $('fps').value); custSync('mod'); render(); }
+  if (l != null) { $('fm').value = ''; $('topo').value = '0'; $('custpanel').hidden = true; $('cust').setAttribute('aria-expanded', false); FIELDS.forEach(k => { if (a[l].v[k] != null) $(k).value = a[l].v[k]; }); setSeg('wayseg', 'way', $('way').value); setSeg('fpsseg', 'fps', $('fps').value); setSeg('toposeg', 'topo', $('topo').value); custSync('mod');
+    if ($('fm').value) { fg = fmGrid($('fm').value); fhist = []; showFree(true); setFree(); } else { showFree(false); render(); } }
   if (d != null) { a.splice(d, 1); storeS(a); listS(); }
 });
 
