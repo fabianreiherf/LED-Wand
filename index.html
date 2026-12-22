@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>LED-Wand</title>
+<title>LED-Wand Konfigurator</title>
 <meta name="claude:search" content="Rechner für LED-Wände mit NovaStar-Controller. Module eingeben, dann Auflösung, interaktiver Verkabelungsplan pro Port, Einrichtungs-Checkliste für Controller, Windows und OBS sowie ein passendes Testbild. Moderne dunkle Oberfläche mit Schnellzugriff für Wände in annähernd 16:9.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -43,8 +43,11 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 /* Kopf */
 .top{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(11,13,18,.72);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
 .top .wrap{display:flex;align-items:center;gap:14px;min-height:60px}
-.logo{width:34px;height:34px;border-radius:9px;flex:none}
-.top h1{font-size:21px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:11px;flex:none;box-shadow:0 0 0 1px var(--line),0 6px 20px rgba(61,139,255,.18)}
+.top h1{display:flex;flex-direction:column;align-items:flex-start;line-height:1}
+.top h1 .t1{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.top h1 .t2{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.32em;margin-top:5px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .top .spacer{flex:1}
 .quick{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 0}
 .quick::-webkit-scrollbar{display:none}
@@ -54,8 +57,9 @@ button{font:inherit;color:var(--ink);cursor:pointer}
 .chip:hover{border-color:#3a4256}
 .chip[aria-pressed=true]{border-color:transparent;background:linear-gradient(var(--card),var(--card)) padding-box,var(--grad) border-box;border:1px solid transparent}
 @media(max-width:760px){.top{position:static;backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}.top .wrap>.logo,.top .wrap>h1{transform:none}.brand-m{width:100%}
-.top h1{font-size:12.8vw;line-height:1;letter-spacing:-.02em}.top .logo{width:11.5vw;height:11.5vw;border-radius:2.6vw}.top .wrap{justify-content:center;padding-top:22px}.top .quick{margin-top:16px}
-.top .wrap>.logo{margin-left:0}.top .wrap{flex-wrap:wrap;gap:4px 12px;padding-bottom:10px}.top .spacer{display:none}.quick{width:100%;display:grid;grid-template-columns:1fr 1fr;overflow:visible}.chip{width:100%}}
+.brand{flex-direction:column;margin:0 auto;gap:4vw}.top .logo{width:22vw;height:22vw;border-radius:5.2vw}.top h1{align-items:center}
+.top h1 .t1{font-size:15vw;white-space:nowrap}.top h1 .t2{font-size:3.9vw;letter-spacing:.31em;margin-top:2.2vw;white-space:nowrap}
+.top .wrap{justify-content:center;padding-top:22px}.top .quick{margin-top:18px}.top .wrap{flex-wrap:wrap;gap:4px 12px;padding-bottom:10px}.top .spacer{display:none}.quick{width:100%;display:grid;grid-template-columns:1fr 1fr;overflow:visible}.chip{width:100%}}
 
 /* Reiter (nur Handy) */
 .tabs{display:none}
@@ -215,8 +219,10 @@ footer{padding:36px 0 calc(30px + env(safe-area-inset-bottom));color:var(--faint
 
 <header class="top">
   <div class="wrap">
-    <img class="logo" src="icon-192.png" alt="">
-    <h1>LED-Wand</h1>
+    <div class="brand">
+      <img class="logo" src="icon-512.png" alt="">
+      <h1><span class="t1">LED-Wand</span><span class="t2">Konfigurator</span></h1>
+    </div>
     <div class="spacer"></div>
     <nav class="quick" aria-label="Schnellzugriff">
       <button type="button" class="chip" data-q="11,6"><span>5,5 × 3 m</span><small>2816 × 1536</small></button>
@@ -918,7 +924,19 @@ let curTab = 'wand';
 seg('tabs', 't', t => { curTab = t; setTab(t); });
 mq.addEventListener('change', () => setTab(curTab)); setTab(curTab);
 listS(); custSync('mod'); render();
-document.fonts?.ready.then(() => last && drawTest());
+// „Konfigurator“ genau so breit wie „LED-Wand“
+function fitBrand() {
+  const t1 = document.querySelector('.top h1 .t1'), t2 = document.querySelector('.top h1 .t2');
+  t2.style.fontSize = '';
+  const w = el => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; };
+  const ls = () => parseFloat(getComputedStyle(t2).letterSpacing) || 0;
+  for (let i = 0; i < 4; i++) {
+    const target = t1.getBoundingClientRect().width, cur = t2.getBoundingClientRect().width - ls(); // letzte Buchstaben-Lücke nicht mitzählen
+    t2.style.fontSize = (parseFloat(getComputedStyle(t2).fontSize) * target / cur) + 'px';
+  }
+}
+addEventListener('resize', fitBrand); fitBrand();
+document.fonts?.ready.then(() => { fitBrand(); last && drawTest(); });
 }
 </script>
 <script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});</script>
